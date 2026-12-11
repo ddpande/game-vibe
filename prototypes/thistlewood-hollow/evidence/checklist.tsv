@@ -1,0 +1,21 @@
+L1	pass	evidence/play.png	16 px tiles drawn on a 320x180 buffer scaled 4x crisp; greens, warm tilled browns, honey/terracotta house, gold marked tile; daylight tint and window glow in code (index.html:820, index.html:888)
+L2	pass	evidence/play.png	warm chunky anime-style pixel sprites and props, its own figures and layout
+L3	pass	evidence/play.png	2D top-down, camera follows the farmer (index.html:661); farm, path and village edge in frame
+F1	pass	evidence/play.png	farmhouse, shipping bin, well on screen; Wren's shop, greenhouse, pond and village built in the map (index.html:724)
+F2	pass	index.html:589	clock 6 AM to 2 AM; menus stop it (index.html:992); bed ends the day into the night summary and saves (index.html:371)
+F3	pass	evidence/play.png	hoe tilled tiles in the shot, gold marked tile; can, seeds, scythe, hand in useTool (index.html:415); hold Space repeats (index.html:1012)
+F4	pass	evidence/figures.png	turnip-root 2 days, ember pepper 3, moonmelon 4, sunbean 3 then regrows every 2; a dry crop does not grow and never dies (index.html:595)
+F5	pass	index.html:459	shipping bin, night sale lines appear one by one and the total counts up (index.html:1078); Wren's seed shop (index.html:524)
+F6	pass	index.html:503	chat and gifts fill a 5-heart meter; her lines remember the last gift (index.html:479)
+F7	pass	evidence/play.png	Greenhouse 80 / 1500 meter in the HUD; restore menu (index.html:572) leads to the ending screen (index.html:1125)
+F8	pass	index.html:456	harvest pop with icon and two-note sound; dawn-to-dusk tint (index.html:820); localStorage save (index.html:371)
+M1	pass	evidence/play.png	day 1 6:20 AM, outside the farmhouse, weedy field, 5 turnip-root seeds in the seed slot
+M2	pass	evidence/play.png	gold marked tile in front of the farmer; hoe-tilled brown tiles in the shot
+M3	pass	index.html:415	seeds plant a seed sprite in tilled soil, the can darkens the tile at once (index.html:698)
+M4	pass	evidence/play.png	Wren waves on the path with a speech bubble; meeting her gives 5 turnip-root seeds (index.html:549)
+M5	pass	index.html:643	hints teach a row, refilling at the well, and at dusk say to head home to bed
+M6	pass	index.html:1117	night summary: crops grew overnight, ready to pick, and when the next harvest comes; crops show a new stage each morning
+C1	not_assessed	index.html:1	seed costs, days and the can's 15 waterings are in config.js, but whether days 2-3 feel like a real choice needs play
+C2	pass	index.html:595	dry crops only wait; passing out at 2 AM costs passout_cost 25 gold (index.html:599)
+C3	not_assessed	index.html:605	the day-7 aim and roll-on are built, but whether the goal forces a plan by days 5-7 is a balance question for play
+C4	not_assessed	index.html:1	this item is only the field's (provisional) mark, with nothing to check
