@@ -59,7 +59,7 @@ The first minute is gentle. By minute two, raccoons block your way and hit back 
 - [x] Raccoon King boss before dawn *(provisional)*
 - [x] Treats, level-ups and a pick of three from about eight upgrades, including three automatic weapons *(provisional)*
 - [x] One upgrade combo that evolves into something bigger, with the recipe shown *(guessed)*
-- [ ] Night-to-dawn sky, simple sound, and win and lose screens with your top speed *(guessed)*
+- [x] Night-to-dawn sky, simple sound, and win and lose screens with your top speed *(guessed)*
 - [x] All on-screen text in Indonesian, with the title shown as "Ngebut di Atap"
 
 ## Keep
