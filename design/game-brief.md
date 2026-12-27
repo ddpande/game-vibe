@@ -11,6 +11,7 @@ Rooftop Zoomies: a 3D survivors-like where you're a cat surviving one night of a
 - 6. Look: you pick
 - 7. Challenge: you pick
 - 8. Slice or quick test: you pick
+- After play: I've played it. buat menjadi bahasa indonesia secara keseluruhan
 
 **Pitch:** You're a cat with the midnight zoomies: tear across the rooftops, smash through pigeons and raccoons at full speed, and never, ever stop until dawn.
 
@@ -56,6 +57,7 @@ The first minute is gentle. By minute two, raccoons block your way and hit back 
 - [x] Treats, level-ups and a pick of three from about eight upgrades, including three automatic weapons *(provisional)*
 - [x] One upgrade combo that evolves into something bigger, with the recipe shown *(guessed)*
 - [ ] Night-to-dawn sky, simple sound, and win and lose screens with your top speed *(guessed)*
+- [x] All on-screen text in Indonesian, with the title shown as "Ngebut di Atap"
 
 ## Keep
 -

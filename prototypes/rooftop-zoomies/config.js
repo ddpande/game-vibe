@@ -73,14 +73,14 @@ window.CONFIG = {
 
 // The upgrades. max: levels; weapon: fires on its own.
 window.UPGRADES = {
-  hairball: { name: 'Hairball Launcher', max: 4, weapon: true, says: ['Spits a hairball at the nearest enemy', 'Two hairballs at once', 'Three, and they hit harder', 'Four at once'] },
-  yarn: { name: 'Yarn Orbit', max: 4, weapon: true, says: ['A ball of yarn circles you', 'Two balls of yarn', 'Three balls of yarn', 'Four balls of yarn'], recipe: 'Max it, add Long Legs: becomes Wrecking Yarn' },
-  meow: { name: 'Midnight Meow', max: 4, weapon: true, says: ['A yowl that blasts everyone near you', 'Wider and louder', 'Wider still, and more often', 'The whole street wakes up'] },
-  shoulder: { name: 'Sharp Shoulder', max: 5, says: ['Ramming hits 25% harder'] },
-  legs: { name: 'Long Legs', max: 4, says: ['Top speed up 8%'], recipe: 'Add a maxed Yarn Orbit: becomes Wrecking Yarn' },
-  paws: { name: 'Butter Paws', max: 3, says: ['Longer slides, and turns cost less speed'] },
-  catnip: { name: 'Catnip', max: 3, says: ['Build speed 30% faster'] },
-  whiskers: { name: 'Magnetic Whiskers', max: 3, says: ['Treats fly to you from further away'] },
-  fur: { name: 'Thick Fur', max: 4, says: ['20 more health, and heal 30'] },
-  wrecker: { name: 'Wrecking Yarn', max: 1, weapon: true, evolved: true, says: ['One giant ball that hits harder the faster you run'] },
+  hairball: { name: 'Pelontar Bola Bulu', max: 4, weapon: true, says: ['Meludahkan bola bulu ke musuh terdekat', 'Dua bola bulu sekaligus', 'Tiga bola, dan lebih sakit', 'Empat bola sekaligus'] },
+  yarn: { name: 'Orbit Benang', max: 4, weapon: true, says: ['Satu bola benang berputar', 'Dua bola benang', 'Tiga bola benang', 'Empat bola benang'], recipe: 'Maksimalkan + Kaki Panjang: jadi Benang Penghancur' },
+  meow: { name: 'Meong Tengah Malam', max: 4, weapon: true, says: ['Raungan yang menghantam semua musuh di dekatmu', 'Lebih luas dan lebih nyaring', 'Makin luas, dan lebih sering', 'Seisi kampung terbangun'] },
+  shoulder: { name: 'Bahu Tajam', max: 5, says: ['Tabrakan 25% lebih keras'] },
+  legs: { name: 'Kaki Panjang', max: 4, says: ['Kecepatan puncak naik 8%'], recipe: '+ Orbit Benang maksimal: jadi Benang Penghancur' },
+  paws: { name: 'Cakar Licin', max: 3, says: ['Meluncur lebih lama, belok tak banyak melambat'] },
+  catnip: { name: 'Rumput Kucing', max: 3, says: ['Menambah kecepatan 30% lebih cepat'] },
+  whiskers: { name: 'Kumis Magnet', max: 3, says: ['Camilan tertarik dari jarak lebih jauh'] },
+  fur: { name: 'Bulu Tebal', max: 4, says: ['Nyawa +20, dan pulih 30'] },
+  wrecker: { name: 'Benang Penghancur', max: 1, weapon: true, evolved: true, says: ['Satu bola raksasa, makin kencang larimu makin sakit'] },
 };

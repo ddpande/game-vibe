@@ -2,11 +2,11 @@
 <!-- PROTOTYPE - NOT FOR PRODUCTION -->
 <!-- Question: Is building speed and ramming through a crowd fun enough to keep you running for five minutes? -->
 <!-- Date: 2026-12-27 -->
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rooftop Zoomies</title>
+<title>Ngebut di Atap</title>
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   body { font-variant-numeric: tabular-nums; }
@@ -31,9 +31,9 @@ const STEP = 1 / 60;            // simulation step in seconds; motion is per sec
 const W = 1280, H = 720;        // logical size; a pixel look lowers it and sets PIXEL
 const PIXEL = false;            // pixel looks: whole-number scale, no smoothing
 const FONT = '"Trebuchet MS", "Segoe UI", sans-serif'; // round and chunky, like the roofs
-const TITLE = 'Rooftop Zoomies';
-const CONTROLS = ['WASD or arrows: run', 'Mouse, or Q and E: turn the camera', 'Space: jump', 'Shift: slide', '1, 2, 3: pick an upgrade',
-  'Esc or P: pause', 'M: mute']; // shown on the title screen
+const TITLE = 'Ngebut di Atap';
+const CONTROLS = ['WASD atau panah: lari', 'Mouse, atau Q dan E: putar kamera', 'Spasi: lompat', 'Shift: meluncur', '1, 2, 3: pilih peningkatan',
+  'Esc atau P: jeda', 'M: bisukan suara']; // shown on the title screen
 const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 }; // a check may inject one
 const CHEAP = params.get('render') === 'cheap'; // a headless shot or check: 3D draws cheap; players never see it
 let seed;
@@ -214,7 +214,7 @@ function moveCat(c, dt) {
     c.x = clamp(c.x, back.x - HALF + 2, back.x + HALF - 2); c.z = clamp(c.z, back.z - HALF + 2, back.z + HALF - 2);
     c.y = back.h; for (const b of back.blocks) if (Math.abs(c.x - b.x) < b.w + 1 && Math.abs(c.z - b.z) < b.d + 1) { c.x = back.x; c.z = back.z; }
     c.px = c.x; c.py = c.y; c.pz = c.z; c.vy = 0; c.s = 0; c.ground = true; c.slide = 0; c.safe = 0;
-    state.trail = []; harm(tune.fall_damage, 'Missed the roof'); c.safe = 1.5;
+    state.trail = []; harm(tune.fall_damage, 'Terpeleset dari atap'); c.safe = 1.5;
   }
 }
 function updateCat(dt) {
@@ -258,7 +258,7 @@ function harm(n, why) {
 }
 function finish(won) {
   const kmh = Math.round(state.best * 3.6);
-  state.gained = won ? 'Dawn, at last' : 'Out of puff'; state.kmh = kmh; state.won = won;
+  state.gained = won ? 'Akhirnya fajar!' : 'Kehabisan napas'; state.kmh = kmh; state.won = won;
   events.push({ type: won ? 'won' : 'lost', t: state.t, smashed: state.score, level: state.level });
   scene = won ? 'results' : 'over'; won ? sfx.level() : sfx.king();
 }
@@ -287,7 +287,7 @@ function spawnFoes(dt) {
   if (!state.king && !state.kingDown && t >= tune.boss_at) {
     const r = nearestRoof(c.x + Math.sin(c.yaw) * 40, c.z + Math.cos(c.yaw) * 40);
     state.king = addFoe('king', r.x, r.z); state.king.wait = 2.5; state.king.y += 26; state.king.mode = 'drop'; sfx.king();
-    state.shout = 'The Raccoon King'; state.shoutT = 3;
+    state.shout = 'Raja Rakun datang!'; state.shoutT = 3;
   }
   const k = clamp(t / tune.night, 0, 1), want = mix(tune.crowd_start, tune.crowd_end, Math.pow(k, tune.crowd_curve)) * (state.king ? 0.55 : 1);
   state.spawn += dt * mix(1.5, tune.spawn_rate, k);
@@ -313,7 +313,7 @@ function strike(e, n, vx, vz, ram) {
   const xp = KINDS[e.kind].xp;
   if (e.kind !== 'king' && rng() < tune.fish_chance) dropTreat(e.x, e.y, e.z, 0, true);
   dropTreat(e.x, e.y, e.z, xp);
-  if (e.kind === 'king') { state.kingDown = true; state.king = null; state.cam.shake = 1; state.stop = 14; sfx.king(); state.shout = 'The King is down. Hold on for dawn.'; state.shoutT = 3; }
+  if (e.kind === 'king') { state.kingDown = true; state.king = null; state.cam.shake = 1; state.stop = 14; sfx.king(); state.shout = 'Raja Rakun tumbang! Bertahanlah.'; state.shoutT = 3; }
 }
 function dropTreat(x, y, z, xp, heal) {
   if (!heal && state.treats.length > 160) { state.treats[Math.floor(rng() * 100)].xp += xp; return; } // folded into another one
@@ -372,7 +372,7 @@ function updateFoes(dt) {
     const reach = K.r + (c.slide > 0 ? 1.3 : 0.85), near = Math.hypot(c.x - e.x, c.z - e.z) < reach && c.y < e.y + K.h && c.y + 1.3 > e.y;
     if (near && fast && e.ram <= 0) ram(e, K, c);
     if (e.hp > 0 && c.safe <= 0 && ((attack === 2) || (near && (attack || !fast) && e.ram <= 0))) {
-      harm(tune[e.kind + '_damage'] * (fast ? 0.5 : 1) * (attack ? 1 : 0.6), { pigeon: 'Pecked by a pigeon', raccoon: 'Swiped by a raccoon', binner: 'Bumped by a bin', tomcat: 'Flattened by a tomcat', king: 'Crushed by the King' }[e.kind]);
+      harm(tune[e.kind + '_damage'] * (fast ? 0.5 : 1) * (attack ? 1 : 0.6), { pigeon: 'Dipatuk merpati', raccoon: 'Dicakar rakun', binner: 'Tertabrak rakun tong', tomcat: 'Diseruduk kucing garong', king: 'Digencet Raja Rakun' }[e.kind]);
       if (scene !== 'play') return;
     }
   }
@@ -383,7 +383,7 @@ function ram(e, K, c) {
   const weak = e.kind === 'king' && c.s < tune.king_speed; if (weak) n *= 0.1;
   const vx = Math.sin(c.yaw) * c.s, vz = Math.cos(c.yaw) * c.s; e.ram = e.kind === 'king' ? 0.7 : 0.35;
   strike(e, n, vx, vz, true); sfx.ram(Math.min(4, power)); puff(e.x, e.y + 1, e.z, 5, PINK, 7);
-  if (weak) word('Too slow!', e.x, e.y + 7.4, e.z, ORANGE);
+  if (weak) word('Terlalu pelan!', e.x, e.y + 7.4, e.z, ORANGE);
   if (e.hp > 0) { c.s *= 1 - tune.ram_slow * K.mass * (c.slide > 0 ? 0.6 : 1); state.cam.shake = Math.max(state.cam.shake, 0.45); if (e.kind === 'king') c.safe = Math.max(c.safe, 0.35); }
   else { c.s *= 1 - 0.03 * K.mass; state.cam.shake = Math.max(state.cam.shake, 0.2); if (K.mass >= 1 && state.stop < 2) state.stop = 2; }
 }
@@ -443,13 +443,13 @@ function updateLoose(dt) {
   const c = state.cat;
   for (const r of state.rings) {
     r.r += r.speed * dt;
-    if (r.foe) { if (!r.hit && Math.abs(Math.hypot(c.x - r.x, c.z - r.z) - r.r) < 0.9 && c.y < r.y + 2.4 && c.ground) { r.hit = true; harm(tune.king_damage, 'Flattened by a royal stomp'); if (scene !== 'play') return; } }
+    if (r.foe) { if (!r.hit && Math.abs(Math.hypot(c.x - r.x, c.z - r.z) - r.r) < 0.9 && c.y < r.y + 2.4 && c.ground) { r.hit = true; harm(tune.king_damage, 'Terkena hentakan Raja Rakun'); if (scene !== 'play') return; } }
     else for (const e of state.foes) { const dx = e.x - r.x, dz = e.z - r.z, d = Math.hypot(dx, dz) || 1; if (d < r.r && !r.done.includes(e)) { r.done.push(e); auto(e, tune.meow_damage * (1 + 0.35 * (lv('meow') - 1)), dx / d * 45, dz / d * 45); } }
   }
   state.rings = state.rings.filter(r => r.r < r.max);
   for (const b of state.bags) {
     b.t -= dt; b.vy -= 22 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.spin += dt * 7;
-    if (b.t <= 0) { puff(b.tx, b.ty + 0.3, b.tz, 12, '#8fa08a', 7); sfx.land(); if (Math.hypot(c.x - b.tx, c.z - b.tz) < 2.5 && c.y < b.ty + 1.6) { harm(b.dmg, 'Hit by a flying bin bag'); if (scene !== 'play') return; c.s *= 0.7; } }
+    if (b.t <= 0) { puff(b.tx, b.ty + 0.3, b.tz, 12, '#8fa08a', 7); sfx.land(); if (Math.hypot(c.x - b.tx, c.z - b.tz) < 2.5 && c.y < b.ty + 1.6) { harm(b.dmg, 'Tertimpa kantong sampah'); if (scene !== 'play') return; c.s *= 0.7; } }
   }
   state.bags = state.bags.filter(b => b.t > 0);
   const pull = tune.treat_pull * (1 + 0.45 * lv('whiskers')) + c.s * 0.08;
@@ -488,7 +488,7 @@ function deal() {
 function take(id) {
   state.build[id] = lv(id) + 1; const c = state.cat;
   if (id === 'fur') { c.max += 20; c.hp = Math.min(c.max, c.hp + 30); }
-  if (id === 'wrecker') { state.shout = 'Wrecking Yarn!'; state.shoutT = 2.5; }
+  if (id === 'wrecker') { state.shout = 'Benang Penghancur!'; state.shoutT = 2.5; }
   state.owed--; events.push({ type: 'pick', id, level: state.build[id], t: state.t }); sfx.level();
   if (state.owed > 0 && deal()) return;
   c.safe = Math.max(c.safe, 0.6); scene = 'play'; grabMouse();
@@ -716,16 +716,16 @@ function drawHud() {
   const c = state.cat, top = topSpeed(), kmh = Math.round(c.s * 3.6);
   for (const w of state.words) { const p = onScreen(w.x, w.y, w.z); if (p) { ctx.globalAlpha = Math.min(1, w.t * 3); outlined(w.s, p[0], p[1], w.s.length > 4 ? 26 : 22, w.c); ctx.globalAlpha = 1; } }
   bar(20, 16, W - 40, 14, state.xp / xpNeed(), MINT); outlined(`Level ${state.level}`, 24, 52, 24, MINT, 'left');
-  outlined(state.t < tune.night ? clockText() : 'The King blocks the dawn', W / 2, 60, state.t < tune.night ? 40 : 30, '#ffffff'); if (state.t < tune.night) outlined('until dawn', W / 2, 90, 18, PALE);
-  outlined(`${state.score} smashed`, W - 24, 52, 24, PALE, 'right');
-  if (state.king) { const k = state.king; outlined('The Raccoon King', W / 2, 122, 22, ORANGE); bar(W / 2 - 230, 138, 460, 16, k.hp / k.max, ORANGE); }
+  outlined(state.t < tune.night ? clockText() : 'Raja Rakun menahan fajar', W / 2, 60, state.t < tune.night ? 40 : 30, '#ffffff'); if (state.t < tune.night) outlined('menuju fajar', W / 2, 90, 18, PALE);
+  outlined(`${state.score} ditabrak`, W - 24, 52, 24, PALE, 'right');
+  if (state.king) { const k = state.king; outlined('Raja Rakun', W / 2, 122, 22, ORANGE); bar(W / 2 - 230, 138, 460, 16, k.hp / k.max, ORANGE); }
   bar(24, H - 48, 250, 24, c.hp / c.max, c.hp < c.max * 0.3 && Math.floor(state.t * 5) % 2 ? '#ffffff' : '#ff6f91'); outlined(`${Math.ceil(c.hp)} / ${c.max}`, 149, H - 35, 18, '#ffffff');
   const x = W / 2 - 210, y = H - 50, w = 420, fast = c.s >= tune.ram_speed; // the speed bar, with the line where bumps become rams
   bar(x, y, w, 26, c.s / (top + tune.slide_boost), fast ? PINK : '#7b86c8'); const at = x + w * tune.ram_speed / (top + tune.slide_boost); strokes([[[at, y - 6], [at, y + 30]]], '#ffffff', 3);
-  outlined(fast ? `${kmh} km/h` : c.still > 1 ? 'Run!' : `${kmh} km/h`, W / 2, y - 22, fast ? 30 : 26, fast ? '#ffffff' : ORANGE);
+  outlined(fast ? `${kmh} km/jam` : c.still > 1 ? 'Lari!' : `${kmh} km/jam`, W / 2, y - 22, fast ? 30 : 26, fast ? '#ffffff' : ORANGE);
   Object.keys(state.build).filter(id => !(id === 'yarn' && lv('wrecker'))).forEach((id, i) => { const ix = W - 44 - (i % 5) * 54, iy = H - 44 - Math.floor(i / 5) * 60; plate(ix - 23, iy - 23, 46, 46, 'rgba(8,12,40,0.78)', UPGRADES[id].weapon ? PINK : '#4d5aa8'); icon(id, ix, iy - 2, 0.6); outlined(String(lv(id)), ix + 16, iy + 15, 16, '#ffffff'); });
   if (state.shoutT > 0) outlined(state.shout, W / 2, 230, 46, '#ffffff');
-  if (state.t < 7) outlined('Run! Hold W, and steer with the mouse or A and D', W / 2, H - 130, 26, PALE); else if (state.t < 13) outlined('Space jumps the alleys. Shift slides.', W / 2, H - 130, 26, PALE);
+  if (state.t < 7) outlined('Lari! Tahan W, lalu belok dengan mouse atau A dan D', W / 2, H - 130, 26, PALE); else if (state.t < 13) outlined('Spasi untuk melompati gang. Shift untuk meluncur.', W / 2, H - 130, 26, PALE);
 }
 const cardAt = i => [W / 2 - 480 + i * 330, 210, 300, 350];
 function grabMouse() { if (CHEAP || params.get('manual') === '1' || document.pointerLockElement) return; try { const p = view.requestPointerLock && canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* the mouse is optional: Q, E and the follow camera steer too */ } }
@@ -747,19 +747,19 @@ const scenes = {
   figures: {
     update(dt) { state.t += dt; },
     draw() {
-      const c = state.cat, row = [['pigeon', 'Pigeon: swoops'], ['raccoon', 'Raccoon: blocks and swipes'], ['binner', 'Binner: throws bags'], ['tomcat', 'Tomcat: charges'], ['king', 'The Raccoon King']], X = [-6.5, -2.3, 2.3, 6.8, 13.2];
+      const c = state.cat, row = [['pigeon', 'Merpati: menukik'], ['raccoon', 'Rakun: mengadang dan mencakar'], ['binner', 'Rakun tong: melempar sampah'], ['tomcat', 'Kucing garong: menyeruduk'], ['king', 'Raja Rakun']], X = [-6.5, -2.3, 2.3, 6.8, 13.2];
       clearBatches(); paintSky(0.2); state.foes = []; const y = roofs[24].h + 20; drawWorld(-10.5, y, 0); CAT.rotation.y = 0.75; CAT.visible = true; clearBatches();
       row.forEach(([k], i) => put(k, 0, X[i], y, 0, 0, 0.55, 0, 1)); sendBatches(); shoot(1.4, y + 4.5, 25, 1.4, y + 2.6, 0, 40); wipe();
-      const say = (s, x) => { const p = onScreen(x, y, 2.4); outlined(s, p[0], 610, 20, '#ffffff'); }; say('The cat', -10.5); row.forEach(([, s], i) => { const p = onScreen(X[i], y, 2.4); outlined(s, p[0], i % 2 ? 650 : 610, 20, '#ffffff'); });
+      const say = (s, x) => { const p = onScreen(x, y, 2.4); outlined(s, p[0], 610, 20, '#ffffff'); }; say('Si kucing', -10.5); row.forEach(([, s], i) => { const p = onScreen(X[i], y, 2.4); outlined(s, p[0], i % 2 ? 650 : 610, 20, '#ffffff'); });
     },
   },
   title: {
     update(dt) { state.t += dt * 0.4; if (pressed('Enter') || pressed('Space') || click) begin(); },
     draw() {
       const c = state.cat, a = 0.5 + Math.sin(state.t * 0.25) * 0.25; drawWorld(c.x, c.y, c.z); CAT.rotation.y = a + 0.5; shoot(c.x + Math.sin(a) * 6.5, c.y + 1.7, c.z + Math.cos(a) * 6.5, c.x - Math.cos(a) * 2.6, c.y + 2.5, c.z + Math.sin(a) * 2.6, 58); wipe(0.18);
-      outlined(TITLE, W / 2, 130, 92, PINK); outlined('The faster you run, the harder you hit.', W / 2, 212, 30, '#ffffff');
+      outlined(TITLE, W / 2, 130, 92, PINK); outlined('Makin kencang larimu, makin keras tabrakanmu.', W / 2, 212, 30, '#ffffff');
       plate(70, 300, 470, 296, 'rgba(8,12,40,0.72)'); CONTROLS.forEach((s, i) => text(s, 98, 330 + i * 40, 24, PALE, 'left'));
-      outlined('Enter to start', W / 2, 662, 34, MINT);
+      outlined('Tekan Enter untuk mulai', W / 2, 662, 34, MINT);
     },
   },
   play: {
@@ -783,33 +783,33 @@ const scenes = {
       if (i >= 0 && i < n) take(state.cards[i]);
     },
     draw() {
-      render3(); wipe(0.62); outlined(`Level ${state.level - state.owed + 1}`, W / 2, 90, 54, MINT); outlined('Pick one', W / 2, 146, 26, PALE);
+      render3(); wipe(0.62); outlined(`Level ${state.level - state.owed + 1}`, W / 2, 90, 54, MINT); outlined('Pilih satu', W / 2, 146, 26, PALE);
       state.cards.forEach((id, i) => {
         const [x, y, w, h] = cardAt(i), u = UPGRADES[id], on = i === state.card, mid = x + w / 2, next = lv(id) + 1; plate(x, y, w, h, on ? '#26307a' : '#161d52', u.evolved ? '#ffcf4d' : on ? PINK : '#4d5aa8');
-        icon(id, mid, y + 78, 1.55); text(u.name, mid, y + 158, 27, u.evolved ? '#ffcf4d' : '#ffffff'); text(u.evolved ? 'Evolved weapon' : next === 1 ? 'New' : `Level ${next} of ${u.max}`, mid, y + 192, 19, MINT);
-        lines(u.says[Math.min(next, u.says.length) - 1], mid, y + 230, 20, PALE, w - 40); if (u.recipe) lines(u.recipe, mid, y + 280, 18, '#ffcf4d', w - 40); text(`Press ${i + 1}`, mid, y + h - 20, 18, '#aab2ff');
+        icon(id, mid, y + 78, 1.55); text(u.name, mid, y + 158, 27, u.evolved ? '#ffcf4d' : '#ffffff'); text(u.evolved ? 'Senjata evolusi' : next === 1 ? 'Baru' : `Level ${next} dari ${u.max}`, mid, y + 192, 19, MINT);
+        lines(u.says[Math.min(next, u.says.length) - 1], mid, y + 230, 20, PALE, w - 40); if (u.recipe) lines(u.recipe, mid, y + 280, 18, '#ffcf4d', w - 40); text(`Tekan ${i + 1}`, mid, y + h - 20, 18, '#aab2ff');
       });
     },
   },
   pause: {
     update() { if (pressed('KeyP') || pressed('Escape') || pressed('Enter') || click) { scene = 'play'; grabMouse(); } },
-    draw() { render3(); wipe(0.7); outlined('Paused', W / 2, 150, 64, PINK); CONTROLS.forEach((s, i) => text(s, W / 2, 236 + i * 40, 24, PALE)); outlined('Enter or click to go on', W / 2, 580, 30, MINT); },
+    draw() { render3(); wipe(0.7); outlined('Jeda', W / 2, 150, 64, PINK); CONTROLS.forEach((s, i) => text(s, W / 2, 236 + i * 40, 24, PALE)); outlined('Enter atau klik untuk lanjut', W / 2, 580, 30, MINT); },
   },
   over: {
     update(dt) { moveDebris(dt); if (pressed('KeyR') || pressed('Enter')) begin(); },
-    draw() { render3(); wipe(0.66); ending(PINK, `${state.why || 'The night won'}, with ${clockText()} until dawn`, 'Enter: run the night again'); },
+    draw() { render3(); wipe(0.66); ending(PINK, `${state.why || 'Malam yang menang'}, ${clockText()} sebelum fajar`, 'Enter: ulangi malam ini'); },
   },
   results: {
     update(dt) { moveDebris(dt); state.t += 0; if (pressed('KeyR') || pressed('Enter')) begin(); },
-    draw() { const c = state.cat; drawWorld(c.x, c.y, c.z); CAT.visible = true; const a = c.yaw + 0.7; shoot(c.x + Math.sin(a) * 7, c.y + 1.8, c.z + Math.cos(a) * 7, c.x, c.y + 2.2, c.z, 58); wipe(0.3); ending('#ffcf4d', 'The street is yours. Time for a nap.', 'Enter: one more night'); },
+    draw() { const c = state.cat; drawWorld(c.x, c.y, c.z); CAT.visible = true; const a = c.yaw + 0.7; shoot(c.x + Math.sin(a) * 7, c.y + 1.8, c.z + Math.cos(a) * 7, c.x, c.y + 2.2, c.z, 58); wipe(0.3); ending('#ffcf4d', 'Atap ini milikmu. Saatnya tidur siang.', 'Enter: satu malam lagi'); },
   },
 };
 function lines(s, x, y, size, c, w) { // wraps to the card
   ctx.font = `${size}px ${FONT}`; let row = '', at = y; for (const word of s.split(' ')) { if (ctx.measureText(row + word).width > w) { text(row.trim(), x, at, size, c); at += size * 1.25; row = ''; } row += word + ' '; } text(row.trim(), x, at, size, c);
 }
 function ending(c, sub, go) {
-  outlined(state.gained || 'The night is over', W / 2, 170, 78, c); outlined(sub, W / 2, 246, 28, '#ffffff');
-  [['Top speed', `${state.kmh || 0} km/h`], ['Smashed', String(state.score)], ['Level', String(state.level)]].forEach(([k, v], i) => { const x = W / 2 + (i - 1) * 270; plate(x - 120, 310, 240, 130, 'rgba(8,12,40,0.8)', '#4d5aa8'); text(v, x, 362, 42, '#ffffff'); text(k, x, 410, 21, PALE); });
+  outlined(state.gained || 'Malam telah usai', W / 2, 170, 78, c); outlined(sub, W / 2, 246, 28, '#ffffff');
+  [['Kecepatan puncak', `${state.kmh || 0} km/jam`], ['Ditabrak', String(state.score)], ['Level', String(state.level)]].forEach(([k, v], i) => { const x = W / 2 + (i - 1) * 270; plate(x - 120, 310, 240, 130, 'rgba(8,12,40,0.8)', '#4d5aa8'); text(v, x, 362, 42, '#ffffff'); text(k, x, 410, 21, PALE); });
   outlined(go, W / 2, 530, 34, MINT);
 }
 
