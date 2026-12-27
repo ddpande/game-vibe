@@ -1,0 +1,58 @@
+time	2026-12-27 18:35:18
+keep	lines	0	pinned	0
+briefword	3D	shown	evidence/play.png
+briefword	survivors	unlisted
+checklist	L1	unlisted	-	Look: clean, chunky low-poly rooftops at midnight. *(provisional)*	
+checklist	L2	unlisted	-	Palette: midnight blue roofs, warm amber windows, a charcoal cat with a neon pink streak, pale enemies with hot orange eyes, mint fish treats for XP. *(guessed)*	
+checklist	L3	unlisted	-	Signature: the streak behind the cat grows longer and brighter with speed, and the sky slowly turns from midnight to dawn. *(guessed)*	
+checklist	L4	unlisted	-	Drawing: every figure modelled, no emoji, no plain circles or boxes standing in for a figure.	
+checklist	L5	unlisted	-	References: Megabonk (3D horde survival with lively movement), Neon White (clean shapes that read at speed) *(guessed)*	
+checklist	L6	unlisted	-	View: 3D · Camera: behind and above the cat, widening as you speed up *(provisional)*	
+checklist	F1	unlisted	-	Momentum running, jumping and sliding across connected rooftops *(provisional)*	
+checklist	F2	unlisted	-	Ramming damage that scales with speed, with a speed bar and streak	
+checklist	F3	unlisted	-	4 enemy kinds, each attacking differently: swooping pigeon, blocking raccoon, trash-throwing raccoon, charging tomcat *(guessed)*	
+checklist	F4	unlisted	-	Raccoon King boss before dawn *(provisional)*	
+checklist	F5	unlisted	-	Treats, level-ups and a pick of three from about eight upgrades, including three automatic weapons *(provisional)*	
+checklist	F6	unlisted	-	One upgrade combo that evolves into something bigger, with the recipe shown *(guessed)*	
+checklist	F7	unlisted	-	Night-to-dawn sky, simple sound, and win and lose screens with your top speed *(guessed)*	
+checklist	M1	unlisted	-	You wake on a rooftop with a clear run ahead.	
+checklist	M2	unlisted	-	Within a few strides the streak lights up and the speed bar fills.	
+checklist	M3	unlisted	-	Three pigeons land in your path and you burst straight through them, scattering treats.	
+checklist	M4	unlisted	-	You jump your first gap between roofs, level up and pick one of three upgrades.	
+checklist	M5	unlisted	-	Then a flock drops in, and you hit it at full speed *(guessed)*.	
+checklist	C1	unlisted	-	The first minute is gentle.	
+checklist	C2	unlisted	-	By minute two, raccoons block your way and hit back if you're slow.	
+checklist	C3	unlisted	-	New enemies keep arriving and the crowd keeps thickening.	
+checklist	C4	unlisted	-	Just before dawn comes the Raccoon King, who only takes real damage at high speed.	
+checklist	C5	unlisted	-	Falling costs health and all your speed.	
+checklist	C6	unlisted	-	Dying restarts the night *(provisional)*.	
+webgl	ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+browser	HeadlessChrome/159.0.0.0
+console	play	1584	[.WebGL-0x6f94003d7600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+scene	play	0	title
+scene	play	1	play
+scene	play	136	levelup
+scene	play	151	play
+digits	log	24px "Trebuchet MS", "Segoe UI", sans-serif	tabular	0
+digits	log	bold 24px "Trebuchet MS", "Segoe UI", sans-serif	tabular	0
+digits	log	bold 40px "Trebuchet MS", "Segoe UI", sans-serif	tabular	0
+digits	log	bold 18px "Trebuchet MS", "Segoe UI", sans-serif	tabular	0
+digits	log	bold 30px "Trebuchet MS", "Segoe UI", sans-serif	tabular	0
+digits	log	bold 22px "Trebuchet MS", "Segoe UI", sans-serif	tabular	0
+digits	log	bold 16px "Trebuchet MS", "Segoe UI", sans-serif	tabular	0
+measure	step-time	play	0.062	5.100	330
+lane	play	stop	5.5	649
+console	play	0	[.WebGL-0x6f94003d7600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+console	play	0	[.WebGL-0x6f94003d7600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+uncaught	play	0
+text	play	canvas	25,41,106,59	33.0	15.13	inside	Level 2
+text	play	canvas	599,42,681,71	55.5	18.59	inside	4:55
+text	play	canvas	595,82,684,95	25.5	15.25	inside	until dawn
+text	play	canvas	1140,41,1255,59	33.0	15.25	inside	3 smashed
+text	play	canvas	110,677,190,690	25.5	18.59	inside	100 / 100
+text	play	canvas	582,634,697,656	40.5	18.59	inside	48 km/h
+text	play	canvas	1248,685,1254,696	21.0	18.59	inside	1
+text	play	canvas	336,577,945,602	36.0	15.25	inside	Run! Hold W, and steer with the mouse or A and D
+screen	play	drawn
+shot	play	prototypes/rooftop-zoomies/evidence/play.png
+responds	changed	4

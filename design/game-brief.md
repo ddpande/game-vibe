@@ -1,78 +1,80 @@
-# Game Brief: Nine Lives
+# Game Brief: Rooftop Zoomies
 
 ## In your words
-create /prototype for Nine Lives idea
+Rooftop Zoomies: a 3D survivors-like where you're a cat surviving one night of angry pigeons and raccoons across the rooftops. The faster you move, the harder you hit, so standing still is the real danger.
 
-- Picked idea: "Nine Lives: Solve a haunted house by dying in useful ways. Each lost life leaves a ghost cat that holds a switch or repeats your actions."
-- 1. Ghost: you pick
-- 2. Running out of lives: you pick
-- 3. Feel: you pick
-- 4. Look: you pick
-- 5. Challenge: you pick
-- 6. Goal: you pick
-- 7. Slice or quick test: you pick
+- 1. Attack: you pick
+- 2. Speed: you pick
+- 3. Falling: you pick
+- 4. Night length: you pick
+- 5. Level-ups: you pick
+- 6. Look: you pick
+- 7. Challenge: you pick
+- 8. Slice or quick test: you pick
 
-**Pitch:** You're a cat locked in a haunted house, and the only way out is to die nine useful deaths, because every life you lose comes back as a ghost that repeats what you did.
+**Pitch:** You're a cat with the midnight zoomies: tear across the rooftops, smash through pigeons and raccoons at full speed, and never, ever stop until dawn.
 
-**Genre:** Puzzle-platformer
+**Genre:** Survivors-like with parkour movement
 
-**Controls:** A/D or arrow keys to walk, Space to jump, Z to undo the last life, R to restart the room, Esc to pause, M to mute *(guessed)*
+**Controls:** WASD or arrows to run, mouse or Q/E to turn the camera, Space to jump, Shift to slide, 1/2/3 to pick an upgrade, Esc to pause, M to mute *(guessed)*
 
-**Question:** Is planning your own death, then working alongside your past selves, satisfying enough to want another room? *(guessed)*
+**Question:** Is building speed and ramming through a crowd fun enough to keep you running for five minutes? *(guessed)*
 
-**Hooks:** Your death is your tool: where and when you die decides what your ghost can do for you. *(inferred (strong))*
+**Hooks:** Your speed is your weapon. At full zoom you burst through a crowd; standing still, you're lunch. *(inferred (strong))*
 
-**Intent:**
+**Intent:** payoff builds *(you said)*
 
 ## Look and references
-- Look: a moonlit storybook house in inky silhouettes against deep blue-violet rooms. *(provisional)*
-- Palette: ink black for the cat and furniture, teal for ghosts, candle amber for exits and safety, dull red for hazards. *(guessed)*
-- Signature: each ghost has a collar tag with its life number, and a teal thread links each switch to its door. *(guessed)*
-- Drawing: every figure drawn, no emoji, no plain circles.
-- View: 2D side view · Camera: static, whole room on screen *(provisional)*
+- Look: clean, chunky low-poly rooftops at midnight. *(provisional)*
+- Palette: midnight blue roofs, warm amber windows, a charcoal cat with a neon pink streak, pale enemies with hot orange eyes, mint fish treats for XP. *(guessed)*
+- Signature: the streak behind the cat grows longer and brighter with speed, and the sky slowly turns from midnight to dawn. *(guessed)*
+- Drawing: every figure modelled, no emoji, no plain circles or boxes standing in for a figure.
+- References: Megabonk (3D horde survival with lively movement), Neon White (clean shapes that read at speed) *(guessed)*
+- View: 3D · Camera: behind and above the cat, widening as you speed up *(provisional)*
 
 ## First minute
-You wake on a rug and learn to walk and jump. A plate opens the door, but the door shuts when you step off. Beside the plate, a chandelier hangs from a frayed rope. It falls and takes a life. You wake on the rug again, and a teal ghost walks your old path and stays on the plate. The door stays open and you stroll out *(guessed)*.
+You wake on a rooftop with a clear run ahead. Within a few strides the streak lights up and the speed bar fills. Three pigeons land in your path and you burst straight through them, scattering treats. You jump your first gap between roofs, level up and pick one of three upgrades. Then a flock drops in, and you hit it at full speed *(guessed)*.
 
 ## Challenge
-Room 1 teaches one useful death. By room 3 you need two or three ghosts working together, and the last room combines everything. Lives only end on hazards, so you must work out how to die in the right place. Using all nine without escaping restarts that room *(provisional)*.
+The first minute is gentle. By minute two, raccoons block your way and hit back if you're slow. New enemies keep arriving and the crowd keeps thickening. Just before dawn comes the Raccoon King, who only takes real damage at high speed. Falling costs health and all your speed. Dying restarts the night *(provisional)*.
 
 ## Core loop
-- Explore the room and spot what one cat can't do alone.
-- Die somewhere useful. The room rewinds and your ghosts replay their lives together.
-- Use the switches they hold and the backs they offer to get further.
-- Reach the door, or undo a wasted life and try another plan.
+- Run clean to build speed; walls and sharp turns cost you.
+- Smash through enemies at speed while your other weapons fire on their own.
+- Sweep up treats, level up and pick one of three upgrades.
+- Take on a thicker crowd, or get caught slow, lose the night and start again.
+- Leads: parkour leads movement and camera; survivors-like leads the horde, the upgrades and the night's clock.
 
 ## Goal & fail state
-- Escape through the last door of the house. Run out of lives and the room restarts with all nine. *(provisional)*
+- Survive five minutes, beat the Raccoon King and see the dawn. You lose if your health runs out. *(provisional)*
 
 ## Features
-- [x] Cat with forgiving walk and jump *(guessed)*
-- [x] Ghosts that replay each lost life exactly, then stay where they died *(provisional)*
-- [x] Ghosts press switches and can be stood on *(guessed)*
-- [x] Three hazards, each killing differently: falling chandelier, fireplace, swinging axe *(guessed)*
-- [x] Five hand-made rooms, one idea each *(provisional)*
-- [x] Undo last life, instant room restart, nine-lives counter *(provisional)*
-- [ ] Dry one-line epitaph for each death, plus simple sound *(guessed)*
+- [x] Momentum running, jumping and sliding across connected rooftops *(provisional)*
+- [x] Ramming damage that scales with speed, with a speed bar and streak
+- [x] 4 enemy kinds, each attacking differently: swooping pigeon, blocking raccoon, trash-throwing raccoon, charging tomcat *(guessed)*
+- [x] Raccoon King boss before dawn *(provisional)*
+- [x] Treats, level-ups and a pick of three from about eight upgrades, including three automatic weapons *(provisional)*
+- [x] One upgrade combo that evolves into something bigger, with the recipe shown *(guessed)*
+- [ ] Night-to-dawn sky, simple sound, and win and lose screens with your top speed *(guessed)*
 
 ## Keep
 -
 
 ## Avoid
--
+- Megabonk's name, art, characters and interface
 
 ## Out of scope
-- Hints: change it after play
-- Speedrun timer: change it after play
-- More worlds, or a story told through the rooms: grow it
+- Permanent upgrades between nights: add it as a feature
+- More cats and more neighborhoods: grow it
+- Online leaderboards: needs a server
 
 ## Build order
-1. The slice: ghosts and hazards first, then five rooms from the rug to the last door.
-2. Sound, epitaphs and polish.
+1. The slice: running and ramming first, then the horde, upgrades, clock and boss.
+2. The evolving combo, sound and polish.
 
 ---
-**Kill condition:** if waiting for ghosts feels like a chore after two tuning rounds. *(guessed)*
+**Kill condition:** if running across empty roofs still isn't fun after two tuning rounds. *(guessed)*
 
-**Who it's for / what they feel:** puzzle fans who like dark humor and a good "aha". *(guessed)*
+**Who it's for / what they feel:** survivors-like fans who want to feel fast and unstoppable. *(guessed)*
 
 **Games you love / don't:** none named

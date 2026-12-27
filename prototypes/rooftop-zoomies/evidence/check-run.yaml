@@ -1,0 +1,137 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "HeadlessChrome/159.0.0.0"
+time: "2026-12-27 18:35:18"
+checks:
+  - id: boots
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: pass
+    evidence:
+      - "evidence/play.png"
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Look: clean, chunky low-poly rooftops at midnight. *(provisional)*"
+  - id: L2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Palette: midnight blue roofs, warm amber windows, a charcoal cat with a neon pink streak, pale enemies with hot orange eyes, mint fish treats for XP. *(guessed)*"
+  - id: L3
+    result: pass
+    evidence: "index.html:675"
+    item: "Signature: the streak behind the cat grows longer and brighter with speed, and the sky slowly turns from midnight to dawn. *(guessed)*"
+  - id: L4
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "Drawing: every figure modelled, no emoji, no plain circles or boxes standing in for a figure."
+  - id: L5
+    result: pass
+    evidence: "evidence/wrecker.png"
+    item: "References: Megabonk (3D horde survival with lively movement), Neon White (clean shapes that read at speed) *(guessed)*"
+  - id: L6
+    result: pass
+    evidence: "index.html:688"
+    item: "View: 3D · Camera: behind and above the cat, widening as you speed up *(provisional)*"
+  - id: F1
+    result: pass
+    evidence: "index.html:188"
+    item: "Momentum running, jumping and sliding across connected rooftops *(provisional)*"
+  - id: F2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Ramming damage that scales with speed, with a speed bar and streak"
+  - id: F3
+    result: pass
+    evidence: "index.html:328"
+    item: "4 enemy kinds, each attacking differently: swooping pigeon, blocking raccoon, trash-throwing raccoon, charging tomcat *(guessed)*"
+  - id: F4
+    result: pass
+    evidence: "evidence/king.png"
+    item: "Raccoon King boss before dawn *(provisional)*"
+  - id: F5
+    result: pass
+    evidence: "evidence/levelup.png"
+    item: "Treats, level-ups and a pick of three from about eight upgrades, including three automatic weapons *(provisional)*"
+  - id: F6
+    result: pass
+    evidence: "evidence/wrecker.png"
+    item: "One upgrade combo that evolves into something bigger, with the recipe shown *(guessed)*"
+  - id: F7
+    result: not_run
+    mark: not assessed
+    why: "sky and both end screens work; the sound was not heard"
+    evidence: "index.html:118"
+    item: "Night-to-dawn sky, simple sound, and win and lose screens with your top speed *(guessed)*"
+  - id: M1
+    result: pass
+    evidence: "index.html:279"
+    item: "You wake on a rooftop with a clear run ahead."
+  - id: M2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Within a few strides the streak lights up and the speed bar fills."
+  - id: M3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Three pigeons land in your path and you burst straight through them, scattering treats."
+  - id: M4
+    result: pass
+    evidence: "evidence/levelup.png"
+    item: "You jump your first gap between roofs, level up and pick one of three upgrades."
+  - id: M5
+    result: pass
+    evidence: "index.html:283"
+    item: "Then a flock drops in, and you hit it at full speed *(guessed)*."
+  - id: C1
+    result: pass
+    evidence: "config.js:41"
+    item: "The first minute is gentle."
+  - id: C2
+    result: pass
+    evidence: "config.js:46"
+    item: "By minute two, raccoons block your way and hit back if you're slow."
+  - id: C3
+    result: pass
+    evidence: "config.js:42"
+    item: "New enemies keep arriving and the crowd keeps thickening."
+  - id: C4
+    result: pass
+    evidence: "index.html:383"
+    item: "Just before dawn comes the Raccoon King, who only takes real damage at high speed."
+  - id: C5
+    result: pass
+    evidence: "index.html:217"
+    item: "Falling costs health and all your speed."
+  - id: C6
+    result: pass
+    evidence: "evidence/over.png"
+    item: "Dying restarts the night *(provisional)*."
+measures:
+  - id: step-time
+    value: 5.100
+    unit: ms
+    by: browser
+    detail: "mean 0.062 ms, slowest 5.100 ms, 330 steps"

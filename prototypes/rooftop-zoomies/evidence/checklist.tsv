@@ -1,0 +1,24 @@
+L1	pass	evidence/play.png	low-poly roofs at night
+L2	pass	evidence/play.png	midnight blue, amber, pink streak; treats in results.png
+L3	pass	index.html:675	streak length and light follow speed; sky compared across play, wrecker, king
+L4	pass	evidence/figures.png	all modelled, distinct outlines
+L5	pass	evidence/wrecker.png	3D horde, clean shapes
+L6	pass	index.html:688	behind and above, wider with speed
+F1	pass	index.html:188	run, jump, slide, vault
+F2	pass	evidence/play.png	bar, ram line, streak; damage in ram()
+F3	pass	index.html:328	swoop, swipe, thrown bag, charge
+F4	pass	evidence/king.png	arrives at 4:25, took ram damage
+F5	pass	evidence/levelup.png	three cards from nine upgrades
+F6	pass	evidence/wrecker.png	dealt and taken in a run; recipe on both cards
+F7	not_assessed	index.html:118	sky and both end screens work; the sound was not heard
+M1	pass	index.html:279	clear lane ahead of the start
+M2	pass	evidence/play.png	streak lit, bar filled
+M3	pass	evidence/play.png	three smashed at full health
+M4	pass	evidence/levelup.png	first level-up comes at the edge of the first gap
+M5	pass	index.html:283	nine pigeons at 22 s
+C1	pass	config.js:41	five enemies about, pigeons only for 50 s
+C2	pass	config.js:46	raccoons from 50 s, swipe in updateFoes()
+C3	pass	config.js:42	crowd 5 to 80; new kinds at 50, 105, 160 s
+C4	pass	index.html:383	a tenth of the damage below 50 km/h
+C5	pass	index.html:217	15 health, speed to zero
+C6	pass	evidence/over.png	Enter runs the night again

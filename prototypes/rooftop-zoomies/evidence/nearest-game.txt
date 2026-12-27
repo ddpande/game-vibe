@@ -1,0 +1,1 @@
+Nearest game: Megabonk; this one differs in that your own running speed is the main weapon: ramming damage grows with the square of speed, and slowing down is what gets you hurt
