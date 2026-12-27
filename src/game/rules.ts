@@ -2,8 +2,8 @@
 import { mix } from './maths';
 import type { Build, Upgrade, UpgradeId } from './types';
 
-/** Top speed in m/s with a number of Long Legs levels. */
-export const topSpeed = (base: number, legs: number): number => base * (1 + 0.08 * legs);
+/** Top speed in m/s with a number of Long Legs levels. extra: the share permanent upgrades add. */
+export const topSpeed = (base: number, legs: number, extra = 0): number => base * (1 + 0.08 * legs) * (1 + extra);
 
 /** Treats needed to leave a level. */
 export const treatsForLevel = (first: number, step: number, level: number): number => first + step * (level - 1);

@@ -5,8 +5,15 @@ export type UpgradeId = 'hairball' | 'yarn' | 'meow' | 'shoulder' | 'legs' | 'pa
 export interface Upgrade { name: string; max: number; says: string[]; weapon?: boolean; evolved?: boolean; recipe?: string }
 /** The level of each upgrade taken this night. */
 export type Build = Partial<Record<UpgradeId, number>>;
+export type PerkId = 'tummy' | 'thighs' | 'skull' | 'collar' | 'nose' | 'spare';
+/** One permanent upgrade in data/shop.json. */
+export interface Perk { name: string; says: string; gain: number; max: number; price: number; price_step: number }
+/** The levels of the permanent upgrades a player owns. */
+export type Owned = Partial<Record<PerkId, number>>;
+/** What is kept between nights. */
+export interface Purse { fish: number; owned: Owned }
 export type Kind = 'pigeon' | 'raccoon' | 'binner' | 'tomcat' | 'king';
-export type SceneName = 'figures' | 'title' | 'play' | 'levelup' | 'pause' | 'over' | 'results';
+export type SceneName = 'figures' | 'title' | 'play' | 'levelup' | 'pause' | 'over' | 'results' | 'shop';
 
 /** Something standing on the roofs that you can hit, vault or run on. */
 export interface Block { kind: string; x: number; z: number; w: number; d: number; y: number; top: number }
@@ -39,6 +46,7 @@ export interface State {
   spawn: number; opened: boolean; flock: boolean; king: Foe | null; kingDown: boolean; hair: number; meow: number; orbit: number;
   stop: number; chain: number; chainT: number; beat: number; beatN: number;
   /** Where the streak behind the cat has been: x, y, z, yaw. */ trail: [number, number, number, number][];
+  /** Fish earned this night. */ fish: number; /** Permanent upgrades in force. */ owned: Owned; /** A spare life is left. */ spare: boolean;
   why?: string; kmh?: number; won?: boolean; shout?: string; shoutT?: number;
 }
 /** The sounds a night asks for. */

@@ -61,6 +61,7 @@ The first minute is gentle. By minute two, raccoons block your way and hit back 
 - [x] One upgrade combo that evolves into something bigger, with the recipe shown *(guessed)*
 - [x] Night-to-dawn sky, simple sound, and win and lose screens with your top speed *(guessed)*
 - [x] All on-screen text in Indonesian, with the title shown as "Ngebut di Atap"
+- [x] Permanent upgrades between nights: fish earned each night buy six upgrades in the fish shop, kept in the browser
 
 ## Keep
 - Sudah pas (how it plays after iteration 2) *(you said)* · pins: crowd_end 50, pigeon_damage 4, raccoon_damage 7, binner_damage 7, tomcat_damage 10, king_health 380, king_damage 12
@@ -69,7 +70,6 @@ The first minute is gentle. By minute two, raccoons block your way and hit back 
 - Megabonk's name, art, characters and interface
 
 ## Out of scope
-- Permanent upgrades between nights: add it as a feature
 - More cats and more neighborhoods: grow it
 - Online leaderboards: needs a server
 

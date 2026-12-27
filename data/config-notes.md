@@ -50,5 +50,18 @@ Treats and levels
 - `level_step`: more for each one after
 - `treat_pull`: m
 - `fish_chance`: a big fish that heals
+- `fish_king`: fish for beating the King
+- `fish_minute`: fish for each full minute of a night, paid when it ends
+- `fish_dawn`: fish for seeing the dawn
+- `spare_safe`: s nothing can hurt you after the spare life wakes you
 Weapons that fire on their own
 - `wrecker_damage`: times (speed / 12)^2, like the ram
+
+## data/shop.json
+
+The permanent upgrades, bought with fish between nights. Each caught fish is one fish.
+
+- `gain`: what one level adds. Under 1 it is a share (0.02 is 2%), else a plain number (health); `spare`: the share of health you wake with
+- `max`: levels
+- `price`, `price_step`: fish for the first level, and how much dearer each next one is
+- `says`: the card's text; `{n}` is the gain

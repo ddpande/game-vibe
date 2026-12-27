@@ -1,9 +1,10 @@
 // One night: the cat, the enemies, the weapons, treats and levels. No browser in here: sound and the
 // mouse come in through wire().
 import * as rules from './rules';
-import type { Bag, Block, Cat, Foe, Kind, Ring, SceneName, Sounds, State, UpgradeId } from './types';
+import { nightPay, perkGain } from './shop';
+import type { Bag, Block, Cat, Foe, Kind, Owned, PerkId, Ring, SceneName, Sounds, State, UpgradeId } from './types';
 import { clamp, makeRng, mix, wrap } from './maths';
-import { UPGRADES, tune } from '../config';
+import { PERKS, UPGRADES, tune } from '../config';
 import { EDGE, HALF, nearestRoof, roofAt, roofs } from './city';
 import { MINT, ORANGE, PALE, PINK } from './colours';
 import { down, pressed } from './keys';
@@ -17,21 +18,28 @@ export const quiet = () => {};
 /** What the night asks of the page: sounds, and the mouse back after a pick. Silent until wired. */
 export let sfx: Sounds = { jump: quiet, land: quiet, slide: quiet, ram: quiet, thud: quiet, hurt: quiet, treat: quiet, level: quiet, spit: quiet, meow: quiet, screech: quiet, hiss: quiet, king: quiet, bass: quiet, tick: quiet };
 export let grabMouse = quiet;
-export function wire(sounds: Sounds, mouse: () => void): void { sfx = sounds; grabMouse = mouse; }
+let bank: (fish: number) => void = quiet;
+export function wire(sounds: Sounds, mouse: () => void, purse: (fish: number) => void): void { sfx = sounds; grabMouse = mouse; bank = purse; }
+/** What a permanent upgrade adds tonight. */
+const perk = (id: PerkId): number => perkGain(PERKS, state.owned, id);
+/** Fish for the purse, kept at once. */
+function earn(fish: number): void { if (fish > 0) { state.fish += fish; bank(fish); } }
 export const lv = (id: UpgradeId): number => state.build[id] || 0;
-export const topSpeed = (): number => rules.topSpeed(tune.top_speed, lv('legs'));
+export const topSpeed = (): number => rules.topSpeed(tune.top_speed, lv('legs'), perk('thighs'));
 
-/** A fresh night from a seed; t starts part-way through it. */
-export function reset(seed: number, t = 0): void {
+/** A fresh night from a seed; t starts part-way through it; owned: the permanent upgrades. */
+export function reset(seed: number, t = 0, owned: Owned = {}): void {
+  const health = tune.health + perkGain(PERKS, owned, 'tummy');
   rng = makeRng(seed);
   // state.gained: what this run gained or learned, the high the ending shows.
   state = {
     t, score: 0, gained: '', best: 0, level: 1, xp: 0, build: {}, cards: [], owed: 0, card: 0,
     cat: { x: 0, y: roofs[24].h, z: 12, px: 0, py: roofs[24].h, pz: 12, yaw: Math.PI, s: 0, vy: 0, ground: true, coyote: 0, buffer: 0,
-      slide: 0, slideRest: 0, hp: tune.health, max: tune.health, safe: 0, run: 0, lean: 0, still: 0 },
+      slide: 0, slideRest: 0, hp: health, max: health, safe: 0, run: 0, lean: 0, still: 0 },
     cam: { yaw: Math.PI, idle: 9, shake: 0 },
     foes: [], shots: [], bags: [], treats: [], flung: [], puffs: [], rings: [], words: [],
     spawn: 0, opened: t > 0, flock: t > 0, king: null, kingDown: false, hair: 0, meow: 2, orbit: 0, stop: 0, chain: 0, chainT: 0, beat: 0, beatN: 0, trail: [],
+    fish: 0, owned, spare: !!owned.spare,
   };
 }
 
@@ -81,7 +89,7 @@ export function moveCat(c: Cat, dt: number): void {
     c.x = clamp(c.x, back.x - HALF + 2, back.x + HALF - 2); c.z = clamp(c.z, back.z - HALF + 2, back.z + HALF - 2);
     c.y = back.h; for (const b of back.blocks) if (Math.abs(c.x - b.x) < b.w + 1 && Math.abs(c.z - b.z) < b.d + 1) { c.x = back.x; c.z = back.z; }
     c.px = c.x; c.py = c.y; c.pz = c.z; c.vy = 0; c.s = 0; c.ground = true; c.slide = 0; c.safe = 0;
-    state.trail = []; harm(tune.fall_damage, 'Terpeleset dari atap'); c.safe = 1.5;
+    state.trail = []; harm(tune.fall_damage, 'Terpeleset dari atap'); c.safe = Math.max(c.safe, 1.5);
   }
 }
 export function updateCat(dt: number): void {
@@ -121,10 +129,14 @@ export function harm(n: number, why: string): void {
   const c = state.cat; if (c.safe > 0 || c.hp <= 0) return;
   c.hp -= n; c.safe = tune.safe_time; state.cam.shake = Math.max(state.cam.shake, 0.6); sfx.hurt();
   puff(c.x, c.y + 0.8, c.z, 10, PINK, 6); word(`-${Math.round(n)}`, c.x, c.y + 2.4, c.z, PINK);
+  if (c.hp <= 0 && state.spare) { // the spare life, once a night
+    state.spare = false; c.hp = Math.ceil(c.max * perk('spare')); c.safe = tune.spare_safe; state.shout = 'Nyawa cadangan!'; state.shoutT = 2.5; sfx.meow(); puff(c.x, c.y + 1, c.z, 30, MINT, 9); return;
+  }
   if (c.hp <= 0) { c.hp = 0; state.why = why; finish(false); }
 }
 export function finish(won: boolean): void {
   const kmh = Math.round(state.best * 3.6);
+  earn(nightPay(tune.fish_minute, tune.fish_dawn, Math.min(state.t, tune.night), won));
   state.gained = won ? 'Akhirnya fajar!' : 'Kehabisan napas'; state.kmh = kmh; state.won = won;
   events.push({ type: won ? 'won' : 'lost', t: state.t, smashed: state.score, level: state.level });
   scene = won ? 'results' : 'over'; if (won) sfx.level(); else sfx.king();
@@ -178,9 +190,9 @@ export function strike(e: Foe, n: number, vx: number, vz: number, ram: boolean):
   if (state.flung.length < 60) state.flung.push({ kind: e.kind, x: e.x, y: e.y, z: e.z, vx: vx * 1.1 + (rng() - 0.5) * 5, vy: 7 + rng() * 6, vz: vz * 1.1 + (rng() - 0.5) * 5, yaw: e.yaw, spin: 6 + rng() * 9, a: 0, t: e.kind === 'king' ? 3 : 1.1 });
   puff(e.x, e.y + 1, e.z, e.kind === 'king' ? 60 : 9, e.kind === 'pigeon' ? PALE : '#c9c2dd', 8);
   const xp = KINDS[e.kind].xp;
-  if (e.kind !== 'king' && rng() < tune.fish_chance) dropTreat(e.x, e.y, e.z, 0, true);
+  if (e.kind !== 'king' && rng() < tune.fish_chance + perk('nose')) dropTreat(e.x, e.y, e.z, 0, true);
   dropTreat(e.x, e.y, e.z, xp);
-  if (e.kind === 'king') { state.kingDown = true; state.king = null; state.cam.shake = 1; state.stop = 14; sfx.king(); state.shout = 'Raja Rakun tumbang! Bertahanlah.'; state.shoutT = 3; }
+  if (e.kind === 'king') { earn(tune.fish_king); state.kingDown = true; state.king = null; state.cam.shake = 1; state.stop = 14; sfx.king(); state.shout = 'Raja Rakun tumbang! Bertahanlah.'; state.shoutT = 3; }
 }
 export function dropTreat(x: number, y: number, z: number, xp: number, heal = false): void {
   if (!heal && state.treats.length > 160) { state.treats[Math.floor(rng() * 100)].xp += xp; return; } // folded into another one
@@ -247,7 +259,7 @@ export function updateFoes(dt: number): void {
 }
 export function ram(e: Foe, K: { mass: number }, c: Cat): void {
   const power = c.s / 12, weak = e.kind === 'king' && c.s < tune.king_speed;
-  const n = rules.ramDamage(tune.ram_damage, c.s, lv('shoulder'), c.slide > 0, weak);
+  const n = rules.ramDamage(tune.ram_damage, c.s, lv('shoulder'), c.slide > 0, weak) * (1 + perk('skull'));
   const vx = Math.sin(c.yaw) * c.s, vz = Math.cos(c.yaw) * c.s; e.ram = e.kind === 'king' ? 0.7 : 0.35;
   strike(e, n, vx, vz, true); sfx.ram(Math.min(4, power)); puff(e.x, e.y + 1, e.z, 5, PINK, 7);
   if (weak) word('Terlalu pelan!', e.x, e.y + 7.4, e.z, ORANGE);
@@ -319,14 +331,14 @@ export function updateLoose(dt: number): void {
     if (b.t <= 0) { puff(b.tx, b.ty + 0.3, b.tz, 12, '#8fa08a', 7); sfx.land(); if (Math.hypot(c.x - b.tx, c.z - b.tz) < 2.5 && c.y < b.ty + 1.6) { harm(b.dmg, 'Tertimpa kantong sampah'); if (scene !== 'play') return; c.s *= 0.7; } }
   }
   state.bags = state.bags.filter(b => b.t > 0);
-  const pull = tune.treat_pull * (1 + 0.45 * lv('whiskers')) + c.s * 0.08;
+  const pull = tune.treat_pull * (1 + 0.45 * lv('whiskers')) * (1 + perk('collar')) + c.s * 0.08;
   for (const p of state.treats) {
     p.spin += dt * 3; const dx = c.x - p.x, dy = c.y + 0.8 - p.y, dz = c.z - p.z, d = Math.hypot(dx, dy, dz) || 0.01;
     if (d < pull) p.pull = Math.max(p.pull, 14);
     if (p.pull) { p.pull += 60 * dt; const m = Math.min(d, p.pull * dt); p.x += dx / d * m; p.y += dy / d * m; p.z += dz / d * m; if (d - m < 0.7) p.got = true; }
     else { p.vy -= 20 * dt; p.y = Math.max(p.floor, p.y + p.vy * dt); }
     if (p.got) {
-      if (p.heal) { c.hp = Math.min(c.max, c.hp + tune.fish_heal); word(`+${tune.fish_heal}`, c.x, c.y + 2.4, c.z, MINT); sfx.level(); }
+      if (p.heal) { earn(1); c.hp = Math.min(c.max, c.hp + tune.fish_heal); word(`+${tune.fish_heal}`, c.x, c.y + 2.4, c.z, MINT); sfx.level(); }
       else { state.chain = state.chainT > 0 ? Math.min(12, state.chain + 1) : 0; state.chainT = 0.8; sfx.treat(state.chain); state.xp += p.xp; }
     }
   }

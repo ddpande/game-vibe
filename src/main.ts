@@ -6,12 +6,14 @@ import { CHEAP, H, W, canvas, fit, icon, lines, outlined, plate, text, wipe } fr
 import { clock, install, manual, params, seedFrom } from './hook';
 import { CAT, clearBatches, drawWorld, onScreen, paintSky, put, render3, sendBatches, setAlpha, shoot, view } from './view';
 import { deal, events, finish, lv, moveDebris, music, reset, scene, setScene, spawnFoes, state, take, updateCat, updateFoes, updateLoose, updateWeapons, wire } from './game/sim';
-import { CONFIG, UPGRADES, tune } from './config';
+import { CONFIG, PERKS, UPGRADES, tune } from './config';
 import { blowWind, muted, setMuted, sfx } from './audio';
 import { roofs } from './game/city';
 import { down, hit, pressed } from './game/keys';
 import { MINT, PALE, PINK } from './game/colours';
-import { cardAt, clockText, drawHud, ending } from './hud';
+import { END_SHOP, PERK_IDS, SHOP_BACK, SHOP_GO, TITLE_SHOP, cardAt, clockText, drawHud, drawShop, ending, inside, shelfAt, shopButton } from './hud';
+import { bank, purchase, purse } from './purse';
+import { priceOf } from './game/shop';
 
 const STEP = 1 / 60;            // simulation step in seconds; motion is per second, never per frame
 const TITLE = 'Ngebut di Atap';
@@ -25,9 +27,21 @@ document.addEventListener('pointerlockchange', () => { if (!document.pointerLock
 document.addEventListener('mousemove', e => { if (document.pointerLockElement && scene === 'play') { state.cam.yaw -= e.movementX * tune.mouse_turn; state.cam.idle = 0; } });
 canvas.addEventListener('pointerdown', e => { const b = canvas.getBoundingClientRect(); click = [(e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H]; if (scene === 'play') grabMouse(); });
 // ---- Scenes -------------------------------------------------------------------------------
-const fresh = () => reset(seedFrom(CONFIG.seed), Number(params.get('t')) || 0); // ?t=seconds starts part-way through a night, to look at it
+const fresh = () => reset(seedFrom(CONFIG.seed), Number(params.get('t')) || 0, purse.owned); // ?t=seconds starts part-way through a night, to look at it
 const begin = () => { fresh(); setScene('play'); grabMouse(); };
-wire(sfx, grabMouse);
+wire(sfx, grabMouse, bank);
+let shelf = 0, note = ''; // the shop: the card picked out, and what the last try to buy said
+const openShop = (): void => { fresh(); note = ''; freeMouse(); setScene('shop'); };
+function tryBuy(i: number): void {
+  const id = PERK_IDS[i], price = priceOf(PERKS[id], purse.owned[id] ?? 0); shelf = i;
+  if (purchase(id)) { note = `${PERKS[id].name} dibeli!`; sfx.level(); } else { note = price === null ? `${PERKS[id].name} sudah maksimal` : `Kurang ${price - purse.fish} ikan`; sfx.thud(); }
+}
+/** The cat on its roof, behind the title and the shop. */
+function drawPorch(): void {
+  const c = state.cat, a = 0.5 + Math.sin(state.t * 0.25) * 0.25; drawWorld(c.x, c.y, c.z); CAT.rotation.y = a + 0.5; shoot(c.x + Math.sin(a) * 6.5, c.y + 1.7, c.z + Math.cos(a) * 6.5, c.x - Math.cos(a) * 2.6, c.y + 2.5, c.z + Math.sin(a) * 2.6, 58);
+}
+/** The two end screens: again, or to the shop. */
+function endKeys(): void { freeMouse(); if (pressed('KeyB') || inside(click, END_SHOP)) openShop(); else if (pressed('KeyR') || pressed('Enter')) begin(); }
 const scenes: Record<SceneName, { update(dt: number): void; draw(): void }> = {
   figures: {
     update(dt) { state.t += dt; },
@@ -39,13 +53,25 @@ const scenes: Record<SceneName, { update(dt: number): void; draw(): void }> = {
     },
   },
   title: {
-    update(dt) { state.t += dt * 0.4; if (pressed('Enter') || pressed('Space') || click) begin(); },
+    update(dt) { state.t += dt * 0.4; if (pressed('KeyB') || inside(click, TITLE_SHOP)) openShop(); else if (pressed('Enter') || pressed('Space') || click) begin(); },
     draw() {
-      const c = state.cat, a = 0.5 + Math.sin(state.t * 0.25) * 0.25; drawWorld(c.x, c.y, c.z); CAT.rotation.y = a + 0.5; shoot(c.x + Math.sin(a) * 6.5, c.y + 1.7, c.z + Math.cos(a) * 6.5, c.x - Math.cos(a) * 2.6, c.y + 2.5, c.z + Math.sin(a) * 2.6, 58); wipe(0.18);
+      drawPorch(); wipe(0.18);
       outlined(TITLE, W / 2, 130, 92, PINK); outlined('Makin kencang larimu, makin keras tabrakanmu.', W / 2, 212, 30, '#ffffff');
       plate(70, 300, 470, 296, 'rgba(8,12,40,0.72)'); CONTROLS.forEach((s, i) => text(s, 98, 330 + i * 40, 24, PALE, 'left'));
-      outlined('Tekan Enter untuk mulai', W / 2, 662, 34, MINT);
+      outlined('Tekan Enter untuk mulai', W / 2, 662, 34, MINT); shopButton(TITLE_SHOP);
     },
+  },
+  shop: {
+    update(dt) {
+      state.t += dt * 0.4; const n = PERK_IDS.length;
+      if (pressed('Space') || inside(click, SHOP_GO)) return begin();
+      if (pressed('Escape') || pressed('KeyB') || inside(click, SHOP_BACK)) { fresh(); return setScene('title'); }
+      const move = (pressed('ArrowRight') || pressed('KeyD') ? 1 : 0) - (pressed('ArrowLeft') || pressed('KeyA') ? 1 : 0) + (pressed('ArrowDown') || pressed('KeyS') ? 3 : 0) - (pressed('ArrowUp') || pressed('KeyW') ? 3 : 0);
+      if (move) { shelf = (shelf + move + n) % n; note = ''; }
+      let i = PERK_IDS.findIndex((_, k) => pressed(`Digit${k + 1}`) || pressed(`Numpad${k + 1}`) || inside(click, shelfAt(k))); if (i < 0 && pressed('Enter')) i = shelf;
+      if (i >= 0) tryBuy(i);
+    },
+    draw() { drawPorch(); wipe(0.6); drawShop(shelf, note); },
   },
   play: {
     update(dt) {
@@ -81,11 +107,11 @@ const scenes: Record<SceneName, { update(dt: number): void; draw(): void }> = {
     draw() { render3(); wipe(0.7); outlined('Jeda', W / 2, 150, 64, PINK); CONTROLS.forEach((s, i) => text(s, W / 2, 236 + i * 40, 24, PALE)); outlined('Enter atau klik untuk lanjut', W / 2, 580, 30, MINT); },
   },
   over: {
-    update(dt) { moveDebris(dt); if (pressed('KeyR') || pressed('Enter')) begin(); },
+    update(dt) { moveDebris(dt); endKeys(); },
     draw() { render3(); wipe(0.66); ending(PINK, `${state.why || 'Malam yang menang'}, ${clockText()} sebelum fajar`, 'Enter: ulangi malam ini'); },
   },
   results: {
-    update(dt) { moveDebris(dt); state.t += 0; if (pressed('KeyR') || pressed('Enter')) begin(); },
+    update(dt) { moveDebris(dt); endKeys(); },
     draw() { const c = state.cat; drawWorld(c.x, c.y, c.z); CAT.visible = true; const a = c.yaw + 0.7; shoot(c.x + Math.sin(a) * 7, c.y + 1.8, c.z + Math.cos(a) * 7, c.x, c.y + 2.2, c.z, 58); wipe(0.3); ending('#ffcf4d', 'Atap ini milikmu. Saatnya tidur siang.', 'Enter: satu malam lagi'); },
   },
 };

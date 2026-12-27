@@ -52,3 +52,21 @@ test('running smashes the first pigeons and earns a card, and the same seed repe
   expect(Object.values(first.state.build)).toEqual([1]);
   expect(await run()).toEqual(first);
 });
+
+test('a permanent upgrade bought in the shop survives a reload and is in force the next night', async ({ page }) => {
+  const shop = JSON.parse(readFileSync('data/shop.json', 'utf8'));
+  await open(page, 'manual=1&render=cheap');
+  await page.evaluate(fish => localStorage.setItem('ngebut-di-atap.purse.v1', JSON.stringify({ fish, owned: {} })), shop.tummy.price);
+  await open(page, 'manual=1&render=cheap');
+  const scenes = await page.evaluate(() => {
+    const g = window.game!, seen: string[] = [];
+    for (const key of ['KeyB', 'Digit1', 'Digit1', 'Escape']) { g.press(key); g.step(1); seen.push(g.scene); }
+    return seen;
+  });
+  expect(scenes).toEqual(['shop', 'shop', 'shop', 'title']);
+  const errors = await open(page, 'manual=1&render=cheap');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ngebut-di-atap.purse.v1')!))).toEqual({ fish: 0, owned: { tummy: 1 } });
+  const cat = await page.evaluate(() => { const g = window.game!; g.press('Enter'); g.step(1); return (g.state as Night).cat; });
+  expect(cat.hp).toBe(config.health.value + shop.tummy.gain);
+  expect(errors).toEqual([]);
+});

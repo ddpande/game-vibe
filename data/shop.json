@@ -1,0 +1,8 @@
+{
+  "tummy": {"name":"Perut Kenyang","says":"Nyawa awal +{n}","gain":10,"max":5,"price":5,"price_step":4},
+  "thighs": {"name":"Otot Lari","says":"Kecepatan puncak naik {n}%","gain":0.02,"max":5,"price":6,"price_step":5},
+  "skull": {"name":"Kepala Batu","says":"Tabrakan {n}% lebih keras","gain":0.06,"max":5,"price":6,"price_step":5},
+  "collar": {"name":"Kalung Magnet","says":"Camilan dan ikan tertarik dari jarak {n}% lebih jauh","gain":0.15,"max":3,"price":5,"price_step":4},
+  "nose": {"name":"Hidung Ikan","says":"Peluang musuh menjatuhkan ikan +{n}%","gain":0.005,"max":4,"price":8,"price_step":6},
+  "spare": {"name":"Nyawa Cadangan","says":"Sekali semalam: bangkit lagi dengan {n}% nyawa","gain":0.5,"max":1,"price":45,"price_step":0}
+}
