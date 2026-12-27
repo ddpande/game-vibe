@@ -1,0 +1,12 @@
+{
+  "hairball": {"name":"Pelontar Bola Bulu","max":4,"weapon":true,"says":["Meludahkan bola bulu ke musuh terdekat","Dua bola bulu sekaligus","Tiga bola, dan lebih sakit","Empat bola sekaligus"]},
+  "yarn": {"name":"Orbit Benang","max":4,"weapon":true,"says":["Satu bola benang berputar","Dua bola benang","Tiga bola benang","Empat bola benang"],"recipe":"Maksimalkan + Kaki Panjang: jadi Benang Penghancur"},
+  "meow": {"name":"Meong Tengah Malam","max":4,"weapon":true,"says":["Raungan yang menghantam semua musuh di dekatmu","Lebih luas dan lebih nyaring","Makin luas, dan lebih sering","Seisi kampung terbangun"]},
+  "shoulder": {"name":"Bahu Tajam","max":5,"says":["Tabrakan 25% lebih keras"]},
+  "legs": {"name":"Kaki Panjang","max":4,"says":["Kecepatan puncak naik 8%"],"recipe":"+ Orbit Benang maksimal: jadi Benang Penghancur"},
+  "paws": {"name":"Cakar Licin","max":3,"says":["Meluncur lebih lama, belok tak banyak melambat"]},
+  "catnip": {"name":"Rumput Kucing","max":3,"says":["Menambah kecepatan 30% lebih cepat"]},
+  "whiskers": {"name":"Kumis Magnet","max":3,"says":["Camilan tertarik dari jarak lebih jauh"]},
+  "fur": {"name":"Bulu Tebal","max":4,"says":["Nyawa +20, dan pulih 30"]},
+  "wrecker": {"name":"Benang Penghancur","max":1,"weapon":true,"evolved":true,"says":["Satu bola raksasa, makin kencang larimu makin sakit"]}
+}
