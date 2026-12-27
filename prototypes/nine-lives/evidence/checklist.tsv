@@ -1,0 +1,22 @@
+L1	pass	evidence/play.png	moonlit window, ink shapes, blue-violet room
+L2	pass	evidence/room5.png	each colour in its role
+L3	pass	evidence/play.png	numbered tag on the ghost, thread from plate to door
+L4	pass	evidence/figures.png	all drawn, distinct outlines
+L5	pass	evidence/room5.png	side view, whole room in frame
+F1	pass	index.html:210	coyote time and jump buffer
+F2	pass	evidence/play.png	ghost lies where it died; replay in simulate()
+F3	pass	index.html:195	plate held in play.png; ghost backs carried the cat in scripted solutions
+F4	pass	index.html:222	crush in place, burn, fling
+F5	pass	config.js:40	five rooms, each solved by a scripted run
+F6	pass	index.html:163	undo, restart and nine spent all exercised by script
+F7	not_assessed	index.html:112	epitaphs show; the sound was not heard
+M1	pass	evidence/play.png	rug, books to hop, controls on screen
+M2	pass	index.html:279	door follows the plate
+M3	pass	index.html:362	chandelier over the plate, frayed rope
+M4	pass	evidence/play.png	one life spent
+M5	pass	evidence/play.png	ghost on the plate, cat back on the rug
+M6	pass	evidence/play.png	door open with the cat away from the plate
+C1	pass	evidence/play.png	one death opens room 1
+C2	pass	config.js:48	scripted solution used three ghosts; room 5 has all three hazards
+C3	pass	index.html:222	only hazards call die()
+C4	pass	evidence/over.png	nine spent, Enter restarts the room

@@ -1,0 +1,635 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Is planning your own death, then working alongside your past selves, satisfying enough to want another room? -->
+<!-- Date: 2026-12-27 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nine Lives</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { font-variant-numeric: tabular-nums; }
+  canvas { display: block; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script src="config.js"></script>
+<script>
+'use strict';
+// The one-shot's starter: only what the checks read. Keep the fixed step, the clock hook,
+// window.game and the play and figures scenes. Everything else is the game's own: replace
+// what is marked "the game", and draw every figure in the brief's look, in 2D or with three.js.
+
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value }); // live: tune.speed is CONFIG.speed.value
+const STEP = 1 / 60;            // simulation step in seconds; motion is per second, never per frame
+const W = 1280, H = 720;        // logical size; a pixel look lowers it and sets PIXEL
+const PIXEL = false;            // pixel looks: whole-number scale, no smoothing
+const FONT = 'Georgia, "Times New Roman", serif'; // a storybook face
+const TITLE = 'Nine Lives';
+const CONTROLS = ['Arrows or A / D: walk', 'Space: jump', 'Hold Down: nap (time runs faster)', 'Z: undo the last life',
+  'X: start this life over', 'R: restart the room', 'P or Esc: pause', 'M: mute']; // shown on the title screen
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 }; // a check may inject one
+const CHEAP = params.get('render') === 'cheap'; // a headless shot or check: 3D draws cheap; players never see it
+let seed;
+function rng() { // mulberry32; every gameplay random call reads this, never Math.random
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const events = []; // window.game.events: anything the game wants a run to see
+
+// ---- Screen ---------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+function fit() { // fills the window at any size and pixel ratio
+  const k = Math.min(innerWidth / W, innerHeight / H);
+  const s = PIXEL ? Math.max(1, Math.floor(k)) : k;
+  const r = PIXEL ? 1 : s * (devicePixelRatio || 1);
+  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
+  canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(H * s) + 'px';
+  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * s) / 2)) + 'px';
+  canvas.style.imageRendering = PIXEL ? 'pixelated' : 'auto';
+  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.imageSmoothingEnabled = !PIXEL;
+}
+addEventListener('resize', fit); fit();
+function clear(c) { ctx.fillStyle = c; ctx.fillRect(0, 0, W, H); }
+function text(s, x, y, size, c, align = 'center') {
+  ctx.fillStyle = c; ctx.font = `${size}px ${FONT}`; ctx.textAlign = align;
+  ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+
+// ---- Input: keys by position (event.code), OS key repeat ignored ------------------------
+const down = new Set(), hit = new Set();
+const pressed = code => hit.has(code); // true for one step after the key goes down
+addEventListener('keydown', e => {
+  startAudio();
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+addEventListener('pointerdown', () => startAudio());
+addEventListener('blur', () => down.clear());
+
+// ---- Audio: started on first input, mute on M --------------------------------------------
+let audio = null, muted = false;
+function startAudio() {
+  if (!audio) {
+    const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)(); // a check may inject one
+    const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume;
+    out.connect(ac.destination); audio = { ac, out };
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => setMuted(muted)); // the tweak panel (an add-on), when added, moved a value: the volume follows
+function tone(freq, dur, type = 'square', vol = 0.3) {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur);
+}
+
+// ---- The game ---------------------------------------------------------------------------
+const FLOOR = 600, LEFT = 40, RIGHT = 1240, CEIL = 96;
+const CW = 44, CH = 34, CHAND_Y = 210; // the cat's box; a hung chandelier's bottom
+const INK = '#0b0a18', TEAL = '#6ff0e0', AMBER = '#ffc163', RED = '#c2473d', PALE = '#d9d6f2';
+let scene, state;
+
+/** Slides a note from one pitch to another: meows, thuds and whooshes. */
+function slide(a, b, dur, type = 'triangle', vol = 0.3, delay = 0) {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime + delay, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur);
+}
+const sfx = {
+  jump: () => slide(260, 420, 0.12, 'triangle', 0.15),
+  death: () => { slide(740, 240, 0.45, 'sawtooth', 0.12); slide(140, 45, 0.3, 'sine', 0.5); },
+  crash: () => slide(110, 40, 0.35, 'square', 0.16),
+  plate: () => slide(190, 150, 0.08, 'square', 0.12),
+  creak: () => slide(330, 300, 0.12, 'sawtooth', 0.05),
+  rewind: () => slide(180, 720, 0.35, 'sine', 0.18),
+  open: () => [392, 494, 587, 784].forEach((f, i) => slide(f, f, 0.5, 'triangle', 0.16, i * 0.07)),
+};
+
+function reset() {
+  seed = Number(params.get('seed')) || CONFIG.seed;
+  const room = Math.min(ROOMS.length, Math.max(1, Number(params.get('room')) || 1)) - 1;
+  // state.gained: what this run gained or learned, the high the ending shows.
+  state = { t: 0, score: 0, gained: '', spent: 0, epitaph: '', epitaphT: 0, used: { chandelier: 0, fire: 0, axe: 0 } };
+  enterRoom(room);
+}
+function enterRoom(i) {
+  state.roomIndex = i; state.room = ROOMS[i];
+  state.ghosts = []; state.history = []; state.epitaphT = 0;
+  startLife();
+}
+/** Rewinds the room to its first moment. Every ghost replays from here, in step with the cat. */
+function startLife() {
+  const r = state.room;
+  state.frame = 0; state.phase = 'alive'; state.phaseT = 0; state.flash = 1; state.track = [];
+  state.cat = { x: r.spawn, y: FLOOR, vx: 0, vy: 0, face: 1, ground: true, on: null, coyote: 0, buffer: 0, pose: 'idle' };
+  state.ghosts.forEach(g => { g.pos = g.track[0]; g.prev = g.pos; g.settled = false; });
+  state.plates = r.plates.map(() => false);
+  state.gates = r.gates.map(() => 0);        // 0 shut, 1 open
+  state.exitOpen = r.exit.plates.length ? 0 : 1; state.exitOn = !r.exit.plates.length;
+  state.chands = r.chandeliers.map(c => ({ x: c.x, y: CHAND_Y, v: 0, mode: 'hung', t: 0 }));
+}
+/** Ends the life: the body keeps moving for a moment, and all of it goes on the ghost's track. */
+function die(cause, fling) {
+  const c = state.cat, lines = EPITAPHS[cause];
+  state.phase = 'dying'; state.phaseT = 0; state.cause = cause;
+  state.epitaph = lines[state.used[cause]++ % lines.length]; state.epitaphT = tune.epitaph_time;
+  c.pose = 'dead'; c.vx = 0; c.vy = 0; c.target = null; c.on = null; c.ground = false; c.deathFrame = state.frame;
+  if (fling) {
+    c.vy = -tune.axe_fling; c.target = fling.target;
+    c.vx = (fling.target - c.x) / (2 * tune.axe_fling / tune.gravity); // lands on the same spot every time
+  }
+  sfx.death();
+}
+function becomeGhost() {
+  state.history.push(state.ghosts);
+  state.ghosts = [...state.ghosts, { n: state.ghosts.length + 1, track: state.track, deathFrame: state.cat.deathFrame }];
+  if (state.ghosts.length >= tune.lives) { scene = 'over'; state.gained = 'Nine lives, all spent'; return; }
+  startLife(); sfx.rewind();
+}
+function undo() {
+  if (state.phase !== 'dying' && state.history.length) state.ghosts = state.history.pop();
+  state.epitaphT = 0; startLife(); sfx.rewind();
+}
+function restartRoom() {
+  if (state.ghosts.length) state.history.push(state.ghosts);
+  state.ghosts = []; state.epitaphT = 0; startLife(); sfx.rewind();
+}
+
+const overlapX = (a, b) => Math.abs(a - b) < CW;
+function solidList() {
+  return state.room.solids.concat(state.room.gates.filter((g, i) => state.gates[i] < 0.9)
+    .map(g => ({ x: g.x, y: FLOOR - g.h, w: g.w, h: g.h })));
+}
+function moveX(c, dx) {
+  c.x += dx;
+  for (const s of solidList()) {
+    if (c.x + CW / 2 > s.x && c.x - CW / 2 < s.x + s.w && c.y > s.y && c.y - CH < s.y + s.h) {
+      c.x = c.x < s.x + s.w / 2 ? s.x - CW / 2 : s.x + s.w + CW / 2; c.vx = 0;
+    }
+  }
+  c.x = Math.max(LEFT + CW / 2, Math.min(RIGHT - CW / 2, c.x));
+}
+/** Falls or rises; lands on the floor, on solid tops and on the backs of ghosts. */
+function moveY(c, dy, solids) {
+  const was = c.y; c.y += dy; c.ground = false; c.on = null;
+  let top = FLOOR, on = null;
+  for (const s of solids) {
+    if (c.x + CW / 2 <= s.x || c.x - CW / 2 >= s.x + s.w) continue;
+    if (was <= s.y + 0.01) top = Math.min(top, s.y);
+    else if (dy < 0 && was - CH >= s.y + s.h && c.y - CH < s.y + s.h) { c.y = s.y + s.h + CH; c.vy = 0; }
+  }
+  if (dy >= 0) for (const g of state.ghosts) {
+    const back = g.pos.y - CH;
+    if (overlapX(c.x, g.pos.x) && was <= Math.max(back, g.prev.y - CH) + 0.01 && back < top) { top = back; on = g; }
+  }
+  if (dy >= 0 && c.y >= top) { c.y = top; c.vy = 0; c.ground = true; c.on = on; }
+}
+function control(c, dt, napping) {
+  if (c.on) { // ride the ghost being stood on
+    const g = c.on; moveX(c, g.pos.x - g.prev.x);
+    if (overlapX(c.x, g.pos.x)) c.y = g.pos.y - CH;
+  }
+  const dir = napping ? 0 : (down.has('ArrowRight') || down.has('KeyD') ? 1 : 0) - (down.has('ArrowLeft') || down.has('KeyA') ? 1 : 0);
+  const want = dir * tune.walk_speed, dv = tune.walk_accel * dt;
+  c.vx += Math.max(-dv, Math.min(dv, want - c.vx));
+  if (dir) c.face = dir;
+  c.coyote = c.ground ? tune.coyote_time : c.coyote - dt;
+  c.buffer -= dt;
+  if (c.buffer > 0 && c.coyote > 0) { c.vy = -tune.jump_speed; c.buffer = 0; c.coyote = 0; c.ground = false; sfx.jump(); }
+  c.vy += tune.gravity * dt;
+  moveX(c, c.vx * dt); moveY(c, c.vy * dt, solidList());
+  c.pose = napping ? 'nap' : !c.ground ? 'air' : Math.abs(c.vx) > 20 ? 'run' : 'idle';
+}
+function axeAt(a, time) {
+  const w = 2 * Math.PI / tune.axe_period, m = tune.axe_angle * Math.PI / 180, L = tune.axe_length;
+  const th = m * Math.sin(w * time + a.phase), py = FLOOR - 30 - L;
+  return { th, py, x: a.x + Math.sin(th) * L, y: py + Math.cos(th) * L, dir: Math.cos(w * time + a.phase) >= 0 ? 1 : -1 };
+}
+function hazards(c, time) {
+  const l = c.x - CW / 2 + 5, r = c.x + CW / 2 - 5, t = c.y - CH + 5, b = c.y; // a forgiving hit box
+  for (const f of state.room.fires) if (r > f.x && l < f.x + f.w && b > FLOOR - tune.fire_height) return die('fire');
+  for (const a of state.room.axes) {
+    const k = axeAt(a, time), nx = Math.max(l, Math.min(r, k.x)), ny = Math.max(t, Math.min(b, k.y));
+    if (Math.hypot(k.x - nx, k.y - ny) < tune.axe_blade) return die('axe', { target: k.dir > 0 ? a.right : a.left });
+  }
+  for (const h of state.chands) {
+    if (h.mode === 'fall' && Math.abs(h.x - c.x) < tune.chandelier_reach && h.y > t && h.y - 60 < b) return die('chandelier');
+  }
+}
+function moveChandeliers(dt) {
+  const walkers = state.ghosts.filter(g => !g.settled).map(g => g.pos);
+  if (state.phase === 'alive') walkers.push(state.cat);
+  for (const h of state.chands) {
+    h.t += dt;
+    if (h.mode === 'hung' && walkers.some(p => Math.abs(p.x - h.x) < tune.chandelier_trigger)) { h.mode = 'shake'; h.t = 0; sfx.creak(); }
+    else if (h.mode === 'shake' && h.t > tune.chandelier_warning) { h.mode = 'fall'; h.v = 0; }
+    else if (h.mode === 'fall') {
+      h.v += tune.chandelier_gravity * dt; h.y += h.v * dt;
+      if (h.y >= FLOOR) { h.y = FLOOR; h.mode = 'rest'; h.t = 0; sfx.crash(); }
+    } else if (h.mode === 'rest' && h.t > tune.chandelier_rest) h.mode = 'wind';
+    else if (h.mode === 'wind') { h.y -= tune.chandelier_rewind * dt; if (h.y <= CHAND_Y) { h.y = CHAND_Y; h.mode = 'hung'; } }
+  }
+}
+function simulate(dt, napping) {
+  const c = state.cat, r = state.room;
+  state.frame++; state.phaseT += dt;
+  const time = state.frame * STEP;
+  for (const g of state.ghosts) {
+    g.prev = g.pos; g.pos = g.track[Math.min(state.frame - 1, g.track.length - 1)];
+    g.settled = state.frame >= g.deathFrame;
+  }
+  if (state.phase === 'alive') control(c, dt, napping);
+  else if (state.phase === 'dying') {
+    c.vy += tune.gravity * dt;
+    if (c.target !== null && !c.ground) {
+      c.x += c.vx * dt;
+      if ((c.target - c.x) * c.vx <= 0) { c.x = c.target; c.vx = 0; }
+    }
+    moveY(c, c.vy * dt, r.solids);
+  }
+  moveChandeliers(dt);
+  if (state.phase === 'alive') hazards(c, time);
+  const bodies = [c, ...state.ghosts.map(g => g.pos)];
+  r.plates.forEach((p, i) => {
+    const on = bodies.some(b => Math.abs(b.x - p.x) < 50 && b.y > FLOOR - 12);
+    if (on !== state.plates[i]) sfx.plate();
+    state.plates[i] = on;
+  });
+  r.gates.forEach((g, i) => {
+    const blocked = c.x + CW / 2 > g.x && c.x - CW / 2 < g.x + g.w && c.y > FLOOR - g.h;
+    const on = g.plates.every(p => state.plates[p]) || (blocked && state.gates[i] > 0);
+    state.gates[i] = Math.max(0, Math.min(1, state.gates[i] + (on ? 4 : -4) * dt));
+  });
+  const on = r.exit.plates.every(p => state.plates[p]);
+  if (on && !state.exitOn) sfx.open();
+  state.exitOn = on;
+  state.exitOpen = Math.max(0, Math.min(1, state.exitOpen + (on ? 5 : -5) * dt));
+  state.track.push({ x: c.x, y: c.y, face: c.face, pose: c.pose });
+  if (state.phase === 'alive' && state.exitOpen > 0.8 && Math.abs(c.x - r.exit.x) < 22 && Math.abs(c.y - r.exit.y) < 30) {
+    state.phase = 'leaving'; state.phaseT = 0; c.pose = 'idle'; sfx.open();
+  }
+  if (state.phase === 'dying' && c.ground && state.phaseT > tune.death_pause) becomeGhost();
+  else if (state.phase === 'leaving' && state.phaseT > 0.9) leaveRoom();
+}
+function leaveRoom() {
+  state.spent += state.ghosts.length; state.score = state.spent;
+  events.push({ type: 'room', room: state.roomIndex + 1, lives: state.ghosts.length });
+  if (state.roomIndex + 1 < ROOMS.length) enterRoom(state.roomIndex + 1);
+  else { scene = 'results'; state.gained = 'You are out'; }
+}
+
+// ---- Drawing: ink silhouettes under a moon ------------------------------------------------
+const INK_CAT = { body: INK, rim: '#8d8ad0', eye: AMBER, alpha: 1 };
+const GHOST_CAT = { body: '#2f9f9d', rim: '#b9fff5', eye: '#eafffb', alpha: 0.78 };
+function line(pts, c, w) {
+  ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+}
+function poly(pts, c) { ctx.fillStyle = c; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); }
+function oval(x, y, rx, ry, c, rot = 0) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, 7); ctx.fill(); }
+function glow(x, y, r, rgb, a) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+  ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+}
+/** One cat, feet at (x, y). Poses: idle, run, air, nap, dead. */
+function drawCat(x, y, face, pose, st, t, tag) {
+  ctx.save(); ctx.translate(x, y); ctx.globalAlpha = st.alpha;
+  if (tag) glow(0, -17, 58, '111,240,224', 0.3);
+  ctx.scale(face, 1);
+  const head = (hx, hy, shut) => {
+    poly([[hx - 9, hy - 3], [hx - 8, hy - 17], [hx - 1, hy - 8]], st.body);
+    poly([[hx + 1, hy - 8], [hx + 7, hy - 17], [hx + 9, hy - 3]], st.body);
+    oval(hx, hy, 10.5, 9, st.body); oval(hx + 6, hy + 3, 6, 4.5, st.body);
+    line([[hx - 8, hy - 16], [hx - 2, hy - 8], [hx + 1, hy - 8], [hx + 7, hy - 16]], st.rim, 1.4);
+    if (shut) line([[hx + 1, hy], [hx + 4, hy + 2], [hx + 7, hy]], st.eye, 1.6);
+    else { oval(hx + 4, hy - 1, 2.8, 3.3, st.eye); oval(hx + 4.8, hy - 1, 0.9, 2.8, INK); }
+    line([[hx + 9, hy + 3], [hx + 17, hy + 1]], st.rim, 0.8); line([[hx + 9, hy + 5], [hx + 16, hy + 7]], st.rim, 0.8);
+  };
+  if (pose === 'dead' || pose === 'nap') { // a loaf: flat enough on top to stand on
+    ctx.fillStyle = st.body; ctx.beginPath(); ctx.moveTo(-23, 0);
+    ctx.bezierCurveTo(-27, -24, -20, -33, -6, -33); ctx.bezierCurveTo(10, -33, 24, -28, 23, 0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = st.rim; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-23, -15);
+    ctx.bezierCurveTo(-21, -29, -15, -33, -6, -33); ctx.stroke();
+    head(12, -16, true);
+    ctx.strokeStyle = st.rim; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-20, -4); ctx.quadraticCurveTo(-4, -11, 10, -3); ctx.stroke();
+  } else {
+    if (pose === 'air') ctx.rotate(-0.16);
+    const s = pose === 'run' ? Math.sin(x * 0.11) : 0, air = pose === 'air' ? 8 : 0, sway = Math.sin(t * 2.4) * 4;
+    ctx.strokeStyle = st.body; ctx.lineWidth = 5.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-16, -17);
+    ctx.bezierCurveTo(-30, -14, -31, -30, -24 + sway, air ? -26 : -42); ctx.stroke();
+    [[-14, s * 8 - air], [-8, -s * 8 - air], [7, -s * 8 + air], [12, s * 8 + air]].forEach(([lx, d]) =>
+      line([[lx, -12], [lx + d * 0.5, -6], [lx + d, air ? -3 : -Math.max(0, d * 0.25)]], st.body, 5));
+    ctx.fillStyle = st.body; ctx.beginPath(); ctx.moveTo(-20, -15);
+    ctx.bezierCurveTo(-20, -28, -6, -26, 4, -26); ctx.bezierCurveTo(16, -28, 20, -18, 16, -10);
+    ctx.bezierCurveTo(6, -5, -10, -7, -18, -9); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = st.rim; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-19, -18); ctx.bezierCurveTo(-16, -27, -6, -26, 5, -26); ctx.stroke();
+    head(15, -25, false);
+  }
+  ctx.restore();
+  if (tag) { // the collar tag: which life this was
+    const tx = x, ty = y - (pose === 'dead' ? 8 : 6);
+    ctx.save(); ctx.globalAlpha = 0.95;
+    poly([[tx - 8, ty - 13], [tx + 8, ty - 13], [tx + 8, ty - 1], [tx, ty + 6], [tx - 8, ty - 1]], '#0f2b3a');
+    line([[tx - 8, ty - 13], [tx + 8, ty - 13], [tx + 8, ty - 1], [tx, ty + 6], [tx - 8, ty - 1], [tx - 8, ty - 13]], TEAL, 1.2);
+    text(String(tag), tx, ty - 5, 14, '#eafffb'); ctx.restore();
+  }
+}
+function flame(x, y, h, t, a = AMBER, b = '#fff0c2') {
+  const w = h * 0.32, s = Math.sin(t * 9 + x) * w * 0.35;
+  for (const [k, c] of [[1, a], [0.5, b]]) {
+    ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - w * k, y);
+    ctx.quadraticCurveTo(x - w * k, y - h * 0.5 * k, x + s, y - h * k); ctx.quadraticCurveTo(x + w * k, y - h * 0.5 * k, x + w * k, y); ctx.fill();
+  }
+}
+function drawChandelier(x, y, mode, t, ceil = CEIL) {
+  const j = mode === 'shake' ? Math.sin(t * 60) * 4 : 0; x += j;
+  line([[x - j, ceil], [x, y - 62]], mode === 'shake' ? RED : '#4a3f63', 3);
+  if (mode !== 'fall') for (let k = 0; k < 3; k++) line([[x - 4, y - 76 - k * 9], [x + 5, y - 80 - k * 9]], '#7d6a8c', 1.2); // the frayed bit
+  glow(x, y - 42, 110, '255,180,90', 0.2);
+  ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  for (const s of [-1, 1]) for (const w of [22, 46]) {
+    ctx.beginPath(); ctx.moveTo(x, y - 58); ctx.bezierCurveTo(x + s * w * 0.2, y - 6, x + s * w, y - 6, x + s * w, y - 32); ctx.stroke();
+  }
+  poly([[x - 6, y - 64], [x + 6, y - 64], [x + 9, y - 22], [x, y], [x - 9, y - 22]], INK);
+  line([[x - 9, y - 22], [x, y], [x + 9, y - 22]], RED, 2.5);
+  for (const w of [-46, -22, 0, 22, 46]) {
+    const by = w ? y - 34 : y - 62;
+    poly([[x + w - 4, by], [x + w + 4, by], [x + w + 3, by - 12], [x + w - 3, by - 12]], '#cfc3b0');
+    if (mode !== 'rest') flame(x + w, by - 12, 13, t);
+  }
+}
+function drawFire(f, t, ghosts) {
+  poly([[f.x - 10, FLOOR], [f.x + f.w + 10, FLOOR], [f.x + f.w + 10, FLOOR + 26], [f.x - 10, FLOOR + 26]], '#1d1226');
+  for (let bx = f.x - 8; bx < f.x + f.w + 6; bx += 26) line([[bx, FLOOR + 4], [bx + 20, FLOOR + 4], [bx + 20, FLOOR + 14], [bx, FLOOR + 14], [bx, FLOOR + 4]], '#51263a', 1.5);
+  glow(f.x + f.w / 2, FLOOR, f.w * 0.8, '194,71,61', 0.32);
+  for (let lx = f.x + 14; lx < f.x + f.w - 30; lx += 52) line([[lx, FLOOR - 3], [lx + 38, FLOOR - 7]], '#2a1420', 9);
+  for (let x = f.x + 8, i = 0; x < f.x + f.w; x += 13, i++) { // a cold ghost damps the flames around it
+    const cold = ghosts.some(g => Math.abs(g.x - x) < 30 && g.y > FLOOR - 4);
+    flame(x, FLOOR, (cold ? 7 : 27) + Math.sin(t * 7 + i * 1.9) * (cold ? 1 : 6), t + i, cold ? '#3f8f95' : RED, cold ? TEAL : '#f08a4a');
+  }
+}
+function drawAxe(a, k) {
+  line([[a.x, CEIL], [a.x, k.py]], '#2a2347', 10); poly([[a.x - 20, k.py - 8], [a.x + 20, k.py - 8], [a.x + 10, k.py + 10], [a.x - 10, k.py + 10]], INK);
+  ctx.save(); ctx.translate(a.x, k.py); ctx.rotate(-k.th);
+  const L = Math.hypot(k.x - a.x, k.y - k.py);
+  line([[0, 0], [0, L + 4]], '#171228', 8); line([[-2, 8], [-2, L - 30]], '#57508a', 1.5);
+  for (const s of [-1, 1]) {
+    ctx.fillStyle = '#8a86ab'; ctx.beginPath(); ctx.moveTo(s * 3, L - 16); ctx.quadraticCurveTo(s * 16, L - 14, s * 24, L - 28);
+    ctx.quadraticCurveTo(s * 38, L, s * 24, L + 24); ctx.quadraticCurveTo(s * 16, L + 10, s * 3, L + 12); ctx.fill();
+    ctx.strokeStyle = RED; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(s * 24, L - 28); ctx.quadraticCurveTo(s * 38, L, s * 24, L + 24); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawPlate(p, on) {
+  const y = FLOOR - (on ? 3 : 8);
+  poly([[p.x - 36, FLOOR], [p.x - 32, y], [p.x + 32, y], [p.x + 36, FLOOR]], on ? '#2f9f9d' : '#3b3768');
+  line([[p.x - 32, y], [p.x + 32, y]], on ? '#d6fffa' : TEAL, 2.5);
+  if (on) glow(p.x, FLOOR - 4, 60, '111,240,224', 0.25);
+}
+/** The teal thread from a plate, under the floorboards, to what it opens. */
+function drawThread(x0, x1, y1, on, t) {
+  ctx.save(); ctx.strokeStyle = TEAL; ctx.globalAlpha = on ? 0.95 : 0.4; ctx.lineWidth = on ? 3 : 2;
+  ctx.setLineDash([10, 8]); ctx.lineDashOffset = on ? -t * 60 * Math.sign(x1 - x0) : 0;
+  ctx.beginPath(); ctx.moveTo(x0, FLOOR); ctx.bezierCurveTo(x0, FLOOR + 62, x1, FLOOR + 62, x1, y1); ctx.stroke(); ctx.restore();
+}
+function drawExit(e, open, last) {
+  const x = e.x, y = e.y, w = 32, h = 92;
+  if (open > 0) glow(x, y - 45, 150, '255,193,99', 0.35 * open);
+  const arch = (d, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - w - d, y); ctx.lineTo(x - w - d, y - h + 26);
+    ctx.quadraticCurveTo(x, y - h - 22 - d * 1.6, x + w + d, y - h + 26); ctx.lineTo(x + w + d, y); ctx.closePath(); ctx.fill(); };
+  arch(8, INK); arch(0, open > 0.05 ? AMBER : '#231c3d');
+  if (last && open > 0.5) { oval(x + 8, y - 68, 9, 9, '#fff6dc'); poly([[x - 32, y], [x - 32, y - 18], [x - 8, y - 28], [x + 14, y - 16], [x + 32, y - 24], [x + 32, y]], '#8a5a3c'); }
+  const lw = w * 2 * (1 - open * 0.82); // the leaf swings back to its hinge
+  poly([[x - w, y], [x - w, y - h + 26], [x - w + lw * 0.5, y - h + 8 - 6 * open], [x - w + lw, y - h + 26], [x - w + lw, y]], '#3a2f5e');
+  if (open < 0.4) { line([[x - 14, y - 12], [x - 14, y - 58], [x + 12, y - 58], [x + 12, y - 12], [x - 14, y - 12]], '#5d5290', 2); oval(x + 20, y - 40, 3.5, 4.5, AMBER); }
+}
+function drawGate(g, open) {
+  const h = g.h * (1 - open); if (h < 3) return;
+  const top = FLOOR - h;
+  ctx.save(); ctx.beginPath(); ctx.rect(g.x - 8, top - 14, g.w + 16, h + 14); ctx.clip();
+  for (let i = 0; i < 3; i++) { const bx = g.x + 4 + i * 9; line([[bx, top + 4], [bx, FLOOR]], '#8a86ab', 4); poly([[bx - 4, top + 5], [bx, top - 9], [bx + 4, top + 5]], '#c9c6e6'); }
+  for (let y = top + 22; y < FLOOR; y += 36) line([[g.x, y], [g.x + g.w, y]], '#5d5290', 5);
+  ctx.restore();
+}
+function drawSolid(s) {
+  poly([[s.x, s.y], [s.x + s.w, s.y], [s.x + s.w, s.y + s.h], [s.x, s.y + s.h]], '#120f26');
+  line([[s.x, s.y + 1], [s.x + s.w, s.y + 1]], '#a7a3e6', 3);
+  if (s.look === 'books') {
+    [['#4b2f55', 0], ['#2d4a6b', 6], ['#5a3a3a', 2]].forEach(([c, o], i) => {
+      const y = s.y + 3 + i * 12.5; poly([[s.x + o, y], [s.x + s.w - 6 + o, y], [s.x + s.w - 6 + o, y + 11], [s.x + o, y + 11]], c);
+      line([[s.x + o + 8, y + 2], [s.x + o + 8, y + 9]], '#cdb98a', 2);
+    });
+  } else for (let x = s.x + 14; x < s.x + s.w - 50; x += 92) {
+    line([[x, s.y + 18], [x + 74, s.y + 18], [x + 74, s.y + s.h - 14], [x, s.y + s.h - 14], [x, s.y + 18]], '#342c5c', 2.5);
+    line([[x + 64, s.y + s.h / 2 - 5], [x + 64, s.y + s.h / 2 + 7]], '#cdb98a', 3);
+  }
+}
+/** The room itself: papered wall, moonlit window, portraits, floorboards. */
+function drawHouse(i) {
+  const g = ctx.createLinearGradient(0, CEIL, 0, FLOOR);
+  g.addColorStop(0, '#2b2a63'); g.addColorStop(1, '#4a3f86'); ctx.fillStyle = g; ctx.fillRect(LEFT, CEIL, RIGHT - LEFT, FLOOR - CEIL);
+  for (let x = LEFT + 24; x < RIGHT; x += 48) { // wallpaper sprigs
+    line([[x, CEIL], [x, FLOOR - 74]], 'rgba(120,116,200,0.13)', 1);
+    for (let y = CEIL + 40 + (x % 96 ? 28 : 0); y < FLOOR - 90; y += 62) line([[x - 6, y - 7], [x, y], [x + 6, y - 7]], 'rgba(150,146,226,0.17)', 2);
+  }
+  const wx = [880, 270, 500, 1000, 640][i]; // the window
+  glow(wx, 260, 260, '190,200,255', 0.22);
+  poly([[wx - 60, 370], [wx - 60, 190], [wx, 138], [wx + 60, 190], [wx + 60, 370]], INK);
+  poly([[wx - 50, 362], [wx - 50, 195], [wx, 151], [wx + 50, 195], [wx + 50, 362]], '#5f74c4');
+  oval(wx + 14, 226, 23, 23, '#f4f1dc'); oval(wx + 7, 220, 4, 3, '#d8d4bd'); oval(wx + 21, 234, 6, 4, '#d8d4bd');
+  line([[wx - 50, 340], [wx - 24, 312], [wx - 30, 286]], INK, 4); line([[wx - 24, 312], [wx + 4, 300]], INK, 3);
+  line([[wx, 148], [wx, 366]], INK, 5); line([[wx - 52, 268], [wx + 52, 268]], INK, 5);
+  ctx.fillStyle = 'rgba(170,185,255,0.10)'; ctx.beginPath(); ctx.moveTo(wx - 50, 195); ctx.lineTo(wx + 50, 195); ctx.lineTo(wx - 40, FLOOR); ctx.lineTo(wx - 240, FLOOR); ctx.fill();
+  [[[430, 230], [1085, 210]], [[480, 250], [890, 210]], [[180, 250], [1010, 200]], [[640, 230], [810, 190]], [[430, 250], [1085, 220]]][i].forEach(([px, py], k) => { // ancestors, all of them cats
+    poly([[px - 34, py - 44], [px + 34, py - 44], [px + 34, py + 44], [px - 34, py + 44]], '#17132c');
+    line([[px - 29, py - 39], [px + 29, py - 39], [px + 29, py + 39], [px - 29, py + 39], [px - 29, py - 39]], '#8a7550', 2.5);
+    ctx.save(); ctx.beginPath(); ctx.rect(px - 27, py - 37, 54, 74); ctx.clip();
+    poly([[px - 24, py + 40], [px - 15, py + 12], [px + 15, py + 12], [px + 24, py + 40]], '#4b437c');
+    poly([[px - 16, py - 4], [px - 15, py - 28], [px - 3, py - 14]], '#4b437c'); poly([[px + 16, py - 4], [px + 15, py - 28], [px + 3, py - 14]], '#4b437c');
+    oval(px, py, 17, 15, '#4b437c'); oval(px - 6, py - 2, 2.6, 3.4, AMBER); oval(px + 6, py - 2, 2.6, 3.4, AMBER);
+    if (k) line([[px - 9, py + 9], [px, py + 6], [px + 9, py + 9]], '#17132c', 3); // a moustache
+    ctx.restore();
+  });
+  ctx.fillStyle = '#2a2453'; ctx.fillRect(LEFT, FLOOR - 70, RIGHT - LEFT, 70); // the panelling
+  line([[LEFT, FLOOR - 70], [RIGHT, FLOOR - 70]], '#5a5299', 3);
+  for (let x = LEFT + 14; x < RIGHT - 60; x += 100) line([[x, FLOOR - 56], [x + 76, FLOOR - 56], [x + 76, FLOOR - 14], [x, FLOOR - 14], [x, FLOOR - 56]], '#352e66', 2);
+  ctx.fillStyle = INK; ctx.fillRect(0, 0, W, CEIL); ctx.fillRect(0, 0, LEFT, H); ctx.fillRect(RIGHT, 0, W - RIGHT, H); ctx.fillRect(0, FLOOR, W, H - FLOOR);
+  line([[LEFT, CEIL], [RIGHT, CEIL]], '#4b437c', 3); line([[LEFT, FLOOR + 1], [RIGHT, FLOOR + 1]], '#a7a3e6', 3);
+}
+function drawRug(at) {
+  const x = Math.max(at, LEFT + 70);
+  poly([[x - 62, FLOOR + 1], [x - 54, FLOOR - 5], [x + 54, FLOOR - 5], [x + 62, FLOOR + 1]], '#6d3350');
+  line([[x - 44, FLOOR - 2], [x + 44, FLOOR - 2]], AMBER, 1.5);
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) line([[x + s * (60 + k), FLOOR - 1], [x + s * (67 + k), FLOOR - 4 + k * 2]], AMBER, 1.2);
+}
+function drawTally(x, y, spent) { // nine cat heads: amber left, teal spent
+  for (let i = 0; i < tune.lives; i++) {
+    const gone = i < spent, c = gone ? '#2f7f85' : AMBER, hx = x + i * 30;
+    poly([[hx - 10, y], [hx - 9, y - 14], [hx - 1, y - 6]], c); poly([[hx + 10, y], [hx + 9, y - 14], [hx + 1, y - 6]], c);
+    oval(hx, y + 1, 10.5, 9, c);
+    for (const s of [-4, 4]) gone ? line([[hx + s - 2, y - 2], [hx + s + 2, y + 2]], INK, 1.8) : oval(hx + s, y, 1.8, 2.8, INK);
+  }
+}
+function drawWorld() {
+  const r = state.room, c = state.cat, t = state.frame * STEP;
+  clear(INK); drawHouse(state.roomIndex);
+  r.plates.forEach((p, i) => {
+    r.gates.forEach(g => { if (g.plates.includes(i)) drawThread(p.x, g.x + g.w / 2, FLOOR, state.plates[i], t); });
+    if (r.exit.plates.includes(i)) drawThread(p.x, r.exit.x, FLOOR, state.plates[i], t);
+  });
+  drawRug(r.spawn);
+  r.solids.forEach(drawSolid);
+  drawExit(r.exit, state.exitOpen, state.roomIndex === ROOMS.length - 1);
+  r.plates.forEach((p, i) => drawPlate(p, state.plates[i]));
+  r.fires.forEach(f => drawFire(f, t, state.ghosts.map(g => g.pos)));
+  r.axes.forEach(a => drawAxe(a, axeAt(a, t)));
+  r.gates.forEach((g, i) => drawGate(g, state.gates[i]));
+  state.ghosts.forEach(g => drawCat(g.pos.x, g.pos.y, g.pos.face, g.pos.pose, GHOST_CAT, t, g.n));
+  const k = state.phase === 'leaving' ? Math.max(0, 1 - state.phaseT / 0.6) : 1;
+  drawCat(c.x, c.y, c.face, c.pose, state.phase === 'dying' && state.phaseT > 0.5 ? { ...GHOST_CAT, alpha: 0.9 } : { ...INK_CAT, alpha: k }, t);
+  state.chands.forEach(h => drawChandelier(h.x, h.y, h.mode, t + h.t));
+  if (c.pose === 'nap') { // a clock face, spinning
+    const a = t * 1.5; oval(c.x, c.y - 62, 15, 15, INK); ctx.strokeStyle = AMBER; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c.x, c.y - 62, 14, 0, 7); ctx.stroke();
+    line([[c.x, c.y - 62], [c.x + Math.cos(a) * 10, c.y - 62 + Math.sin(a) * 10]], AMBER, 2); line([[c.x, c.y - 62], [c.x + Math.cos(a / 6) * 6, c.y - 62 + Math.sin(a / 6) * 6]], AMBER, 2);
+  }
+  if (state.flash > 0) { ctx.fillStyle = `rgba(111,240,224,${state.flash * 0.35})`; ctx.fillRect(LEFT, CEIL, RIGHT - LEFT, FLOOR - CEIL); }
+}
+function drawHud() {
+  drawTally(60, 50, state.ghosts.length + (state.phase === 'dying' ? 1 : 0));
+  text(`${state.roomIndex + 1} of ${ROOMS.length}: ${state.room.name}`, RIGHT, 50, 26, PALE, 'right');
+  if (state.epitaphT > 0) text(state.epitaph, W / 2 + 10, 50, 24, TEAL);
+  const first = state.roomIndex === 0 && !state.ghosts.length;
+  text(first ? 'Arrows or A / D: walk      Space: jump      Hold Down: nap, and time runs faster'
+    : 'Z: undo a life     X: start this life over     R: restart the room     Hold Down: nap     Esc: pause', W / 2, 694, 20, '#a9a5d8');
+}
+function shade(a) { ctx.fillStyle = `rgba(8,7,20,${a})`; ctx.fillRect(0, 0, W, H); }
+
+// ---- Scenes -------------------------------------------------------------------------------
+const scenes = {
+  figures: {
+    update(dt) { state.t += dt; },
+    draw() {
+      const t = state.t; clear('#4a3f86'); ctx.fillStyle = INK; ctx.fillRect(0, FLOOR, W, H - FLOOR);
+      text('Figures', W / 2, 60, 36, PALE);
+      const put = (x, s, fn) => { ctx.save(); ctx.translate(x, FLOOR); ctx.scale(s, s); fn(); ctx.restore(); };
+      put(130, 2.4, () => drawCat(0, 0, 1, 'idle', INK_CAT, t)); put(340, 2.4, () => drawCat(0, 0, 1, 'dead', GHOST_CAT, t, 3));
+      drawChandelier(590, 480, 'hung', t, 200); drawFire({ x: 730, w: 160 }, t, []);
+      drawAxe({ x: 1090 }, { x: 1090 + Math.sin(0.3) * 260, y: 270 + Math.cos(0.3) * 260, py: 270, th: 0.3 });
+      [['The cat', 130], ['Ghost', 340], ['Chandelier', 590], ['Fireplace', 810], ['Swinging axe', 1110]].forEach(([s, x]) => text(s, x, 660, 24, PALE));
+    },
+  },
+  title: {
+    update(dt) { state.t += dt; if (pressed('Enter') || pressed('Space')) { reset(); scene = 'play'; } },
+    draw() {
+      clear(INK); drawHouse(4); shade(0.45);
+      text(TITLE, W / 2, 190, 96, AMBER); text('Every death is useful. You have nine.', W / 2, 272, 28, PALE);
+      CONTROLS.forEach((c, i) => text(c, i % 2 ? 660 : 270, 350 + Math.floor(i / 2) * 42, 24, PALE, 'left'));
+      for (let i = 0; i < 8; i++) drawCat(330 + i * 76, FLOOR, 1, 'dead', GHOST_CAT, state.t, i + 1);
+      drawCat(960, FLOOR, -1, 'idle', INK_CAT, state.t);
+      text('Enter to start', W / 2, 662, 30, AMBER);
+    },
+  },
+  play: {
+    update(dt) {
+      if (pressed('KeyP') || pressed('Escape')) { scene = 'pause'; return; }
+      state.t += dt; state.epitaphT -= dt; state.flash = Math.max(0, state.flash - dt * 3);
+      if (state.phase !== 'leaving') {
+        if (pressed('KeyZ')) return undo();
+        if (pressed('KeyX')) return startLife();
+        if (pressed('KeyR')) return restartRoom();
+      }
+      const c = state.cat;
+      if (pressed('Space') || pressed('ArrowUp') || pressed('KeyW')) c.buffer = tune.jump_buffer;
+      const napping = state.phase === 'alive' && c.ground && c.buffer <= 0 && (down.has('ArrowDown') || down.has('KeyS'));
+      const life = state.track, n = napping ? tune.nap_speed : 1;
+      for (let i = 0; i < n && scene === 'play' && state.track === life; i++) simulate(dt, napping && state.phase === 'alive');
+    },
+    draw() { drawWorld(); drawHud(); },
+  },
+  pause: {
+    update() { if (pressed('KeyP') || pressed('Escape')) scene = 'play'; },
+    draw() { drawWorld(); shade(0.72); text('Paused', W / 2, 200, 60, AMBER); CONTROLS.forEach((c, i) => text(c, W / 2, 280 + i * 40, 24, PALE)); },
+  },
+  over: {
+    update() {
+      if (pressed('KeyZ')) { scene = 'play'; state.phase = 'alive'; undo(); }
+      else if (pressed('KeyR') || pressed('Enter')) { scene = 'play'; restartRoom(); }
+    },
+    draw() {
+      drawWorld(); shade(0.72); drawTally(W / 2 - 120, 210, 9);
+      text(state.gained, W / 2, 290, 54, AMBER); text('The house keeps you. It has plenty of room.', W / 2, 350, 26, PALE);
+      text('Enter: try this room again', W / 2, 430, 28, PALE); text('Z: take back the last one', W / 2, 474, 28, PALE);
+    },
+  },
+  results: {
+    update(dt) { state.t += dt; if (pressed('Enter')) { params.delete('room'); reset(); scene = 'play'; } },
+    draw() {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1b1c4c'); g.addColorStop(1, '#6a5aa6'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      glow(980, 170, 260, '240,236,210', 0.35); oval(980, 170, 62, 62, '#f4f1dc'); oval(962, 156, 11, 8, '#d8d4bd'); oval(1000, 188, 15, 11, '#d8d4bd');
+      poly([[60, 610], [60, 380], [40, 380], [170, 270], [215, 305], [215, 260], [240, 260], [240, 325], [320, 380], [300, 380], [300, 610]], INK); // the house, behind you
+      for (const [x, y] of [[110, 430], [210, 430], [110, 510]]) { poly([[x, y], [x + 36, y], [x + 36, y + 46], [x, y + 46]], '#2f9f9d'); line([[x + 18, y], [x + 18, y + 46]], INK, 3); line([[x, y + 22], [x + 36, y + 22]], INK, 3); }
+      ctx.fillStyle = INK; ctx.fillRect(0, 610, W, 110); for (let x = 340; x < W; x += 34) poly([[x, 612], [x, 584], [x + 7, 574], [x + 14, 584], [x + 14, 612]], INK);
+      const n = Math.min(9, state.spent); for (let i = 0; i < n; i++) drawCat(420 + i * 56, 574, 1, 'dead', GHOST_CAT, state.t, i + 1);
+      drawCat(1010, 574, 1, 'idle', INK_CAT, state.t);
+      text(state.gained, W / 2 - 40, 170, 72, AMBER);
+      text(`${state.spent} ${state.spent === 1 ? 'life' : 'lives'} spent across ${ROOMS.length} rooms. All of them yours.`, W / 2 - 40, 250, 28, PALE);
+      text('Enter to go back in', W / 2, 668, 28, PALE);
+    },
+  },
+};
+
+// ---- Loop: fixed step, frame time clamped ---------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  scenes[scene].update(STEP); hit.clear();
+}
+let last, acc = 0, ALPHA = 1; // ALPHA: how far the frame is between the last two steps
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now; // a stall never fast-forwards the game
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP; // draw between steps, so the view never judders
+  drawFrame();
+}
+function drawFrame() { scenes[scene].draw(); }
+function frame() { tick(); requestAnimationFrame(frame); }
+// A headless browser on a time budget runs timers but almost no animation frames: a timer
+// ticks when no frame has come for 100 ms on a visible page; a hidden tab stays paused.
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+// ---- What a check can read and drive (?manual=1 stops the loop; players never see it) ----
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; }, // the loop steps; a check empties it
+  step(n = 1, draw = true, alpha = 1) {
+    for (let i = 0; i < n; i++) step();
+    if (draw) { ALPHA = alpha; drawFrame(); }
+  },
+};
+
+reset();
+scene = params.get('scene') || 'title';
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+</body>
+</html>

@@ -1,78 +1,78 @@
-# Game Brief: Thistlewood Hollow
+# Game Brief: Nine Lives
 
 ## In your words
-create stardew valley on web version
+create /prototype for Nine Lives idea
 
-- Copy: Original farming sim
-- 1. Pitch: you pick
+- Picked idea: "Nine Lives: Solve a haunted house by dying in useful ways. Each lost life leaves a ghost cat that holds a switch or repeats your actions."
+- 1. Ghost: you pick
+- 2. Running out of lives: you pick
+- 3. Feel: you pick
 - 4. Look: you pick
 - 5. Challenge: you pick
 - 6. Goal: you pick
 - 7. Slice or quick test: you pick
 
-**Pitch:** You inherit your late aunt's overgrown farm in Thistlewood Hollow; over one short season you clear, plant, water and harvest to earn the gold that brings the old glass greenhouse back to life. *(provisional)*
+**Pitch:** You're a cat locked in a haunted house, and the only way out is to die nine useful deaths, because every life you lose comes back as a ghost that repeats what you did.
 
-**Genre:** Farming life sim
+**Genre:** Puzzle-platformer
 
-**Controls:** WASD or arrow keys to walk; 1-5 pick a tool or seed (hoe, watering can, seed bag, scythe, hand); Space or click uses it on the marked tile, hold to work along a row; E to talk, use the shipping bin, shop and bed. *(guessed)*
+**Controls:** A/D or arrow keys to walk, Space to jump, Z to undo the last life, R to restart the room, Esc to pause, M to mute *(guessed)*
 
-**Question:** Does a week of plant, water and harvest give a satisfying "one more day" pull, going to bed already planning tomorrow's harvest? *(guessed)*
+**Question:** Is planning your own death, then working alongside your past selves, satisfying enough to want another room? *(guessed)*
 
-**Hooks:** Each morning the farm visibly shows your work (dark watered soil, every crop one stage taller, ripe crops that glint), and each night the shipping-bin sale counts up line by line toward the greenhouse fund. *(inferred (strong))*
+**Hooks:** Your death is your tool: where and when you die decides what your ghost can do for you. *(inferred (strong))*
 
-**Intent:** soft or no failure *(provisional)*
+**Intent:**
 
 ## Look and references
-- Look: warm, chunky 90s anime-style pixel art on a 16 px tile grid scaled up crisp; sunlit grass greens, tilled soil in warm browns that turns near-black when watered, honey-and-terracotta wood and roofs, crops as bright saturated accents, gold kept for money and the marked-tile highlight; signature detail: daylight shifts from soft dawn peach to golden afternoon to blue dusk, and windows glow warm after 6 PM. Every figure drawn: the farmer, the shopkeeper, each crop at each stage; no emoji, no plain circles. *(provisional)*
-- References: Fields of Mistria (its warm anime pixel look). *(provisional)*
-- View: 2D · Camera: top-down, following the farmer, with the farm and the edge of the village in frame.
+- Look: a moonlit storybook house in inky silhouettes against deep blue-violet rooms. *(provisional)*
+- Palette: ink black for the cat and furniture, teal for ghosts, candle amber for exits and safety, dull red for hazards. *(guessed)*
+- Signature: each ghost has a collar tag with its life number, and a teal thread links each switch to its door. *(guessed)*
+- Drawing: every figure drawn, no emoji, no plain circles.
+- View: 2D side view · Camera: static, whole room on screen *(provisional)*
 
 ## First minute
-Day 1, 6:00 AM: you wake in a small farmhouse and step out onto a weedy plot with five turnip-root seeds in your bag. A highlight marks the tile in front of you; one swing of the hoe tills it brown. Switch to the seed bag and plant, and a sprout marker sits in the soil; the watering can darkens it at once. Wren, the general-store keeper, waves from the path and gives you five more seeds. You till and plant a row, fill the can at the well, and at dusk the clock nudges you home to bed. The summary says "sprouts grow tomorrow, first harvest in two days", and morning shows taller crops: the hook pays off.
+You wake on a rug and learn to walk and jump. A plate opens the door, but the door shuts when you step off. Beside the plate, a chandelier hangs from a frayed rope. It falls and takes a life. You wake on the rug again, and a teal ghost walks your old path and stays on the plate. The door stays open and you stroll out *(guessed)*.
 
 ## Challenge
-The first real choice comes on days 2-3: more seeds than water and daylight, so you pick between fast cheap crops, a slower valuable crop, or a crop that regrows. Nothing is lost on a bad day: a dry crop just waits a day, and staying up past 2 AM sends you home with a few coins lost. By days 5-7 the greenhouse goal forces a plan for which crops ripen in time. *(provisional)*
+Room 1 teaches one useful death. By room 3 you need two or three ghosts working together, and the last room combines everything. Lives only end on hazards, so you must work out how to die in the right place. Using all nine without escaping restarts that room *(provisional)*.
 
 ## Core loop
-- Morning: check the field (it shows what grew) and harvest what is ripe.
-- Water, till and plant within the day's clock; sell harvests in the shipping bin or buy seeds at Wren's shop.
-- Go to bed: the sale counts up, the game saves, and the summary shows what is ready tomorrow.
-- Spend gold on more seeds or better crops, toward the greenhouse fund; repeat.
+- Explore the room and spot what one cat can't do alone.
+- Die somewhere useful. The room rewinds and your ghosts replay their lives together.
+- Use the switches they hold and the backs they offer to get further.
+- Reach the door, or undo a wasted life and try another plan.
 
 ## Goal & fail state
-- Goal: earn 1,500 gold by the end of day 7 to restore the greenhouse; the slice ends on a celebration screen. *(provisional)*
-- Fail: none; if day 7 ends short, the season rolls on until you reach it, and the end screen shows your day count. *(provisional)*
+- Escape through the last door of the house. Run out of lives and the room restarts with all nine. *(provisional)*
 
 ## Features
-- [x] Walkable top-down farm with farmhouse, well, shipping bin, and the village edge with Wren's shop
-- [x] Day clock 6 AM to 2 AM that pauses in menus and talk; bed ends the day with a summary; saves at night
-- [x] Tools: hoe, watering can, seeds, scythe for weeds; target tile marked; holding works along a row
-- [x] 4 crops with visible growth stages: fast cheap, mid, slow valuable, and one that regrows; dry crops wait, never die
-- [x] Shipping bin with a night sale that counts up line by line, and a seed shop
-- [x] One neighbour, Wren: talk and gifts fill a friendship meter; she remembers the last gift
-- [x] Greenhouse goal meter and an ending screen
-- [x] Soft harvest pop with sound, dawn-to-dusk light, save in localStorage
+- [x] Cat with forgiving walk and jump *(guessed)*
+- [x] Ghosts that replay each lost life exactly, then stay where they died *(provisional)*
+- [x] Ghosts press switches and can be stood on *(guessed)*
+- [x] Three hazards, each killing differently: falling chandelier, fireplace, swinging axe *(guessed)*
+- [x] Five hand-made rooms, one idea each *(provisional)*
+- [x] Undo last life, instant room restart, nine-lives counter *(provisional)*
+- [ ] Dry one-line epitaph for each death, plus simple sound *(guessed)*
 
 ## Keep
 -
 
 ## Avoid
-- Stardew Valley's name, art, characters, town and UI
+-
 
 ## Out of scope
-- Seasons and a calendar of festivals: grow it
-- Friendships that grow into romance: add it as a feature
-- Fishing, mining and cooking on the side: add it as a feature
-- Barn animals to care for: add it as a feature
-- Machines that turn crops into goods: add it as a feature
-- Tool and house upgrades: change it after play
+- Hints: change it after play
+- Speedrun timer: change it after play
+- More worlds, or a story told through the rooms: grow it
 
 ## Build order
-1. The slice: farm, clock and bed, tool-on-tile chores, 4 crops, bin and night sale, Wren's shop and friendship, with the 1,500-gold greenhouse goal by day 7 and a soft roll-on if short.
+1. The slice: ghosts and hazards first, then five rooms from the rug to the last door.
+2. Sound, epitaphs and polish.
 
 ---
-**Kill condition:** if watering a row still feels like a chore with no pull after two tuning rounds. *(guessed)*
+**Kill condition:** if waiting for ghosts feels like a chore after two tuning rounds. *(guessed)*
 
-**Who it's for / what they feel:** cozy players who want a calm 20-30 minute sitting that ends on "one more day". *(guessed)*
+**Who it's for / what they feel:** puzzle fans who like dark humor and a good "aha". *(guessed)*
 
-**Games you love / don't:** Love Stardew Valley ("create stardew valley"): its loop, built here as an original game.
+**Games you love / don't:** none named

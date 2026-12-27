@@ -1,0 +1,40 @@
+time	2026-12-27 18:12:25
+keep	lines	0	pinned	0
+checklist	L1	unlisted	-	Look: a moonlit storybook house in inky silhouettes against deep blue-violet rooms. *(provisional)*	
+checklist	L2	unlisted	-	Palette: ink black for the cat and furniture, teal for ghosts, candle amber for exits and safety, dull red for hazards. *(guessed)*	
+checklist	L3	unlisted	-	Signature: each ghost has a collar tag with its life number, and a teal thread links each switch to its door. *(guessed)*	
+checklist	L4	unlisted	-	Drawing: every figure drawn, no emoji, no plain circles.	
+checklist	L5	unlisted	-	View: 2D side view · Camera: static, whole room on screen *(provisional)*	
+checklist	F1	unlisted	-	Cat with forgiving walk and jump *(guessed)*	
+checklist	F2	unlisted	-	Ghosts that replay each lost life exactly, then stay where they died *(provisional)*	
+checklist	F3	unlisted	-	Ghosts press switches and can be stood on *(guessed)*	
+checklist	F4	unlisted	-	Three hazards, each killing differently: falling chandelier, fireplace, swinging axe *(guessed)*	
+checklist	F5	unlisted	-	Five hand-made rooms, one idea each *(provisional)*	
+checklist	F6	unlisted	-	Undo last life, instant room restart, nine-lives counter *(provisional)*	
+checklist	F7	unlisted	-	Dry one-line epitaph for each death, plus simple sound *(guessed)*	
+checklist	M1	unlisted	-	You wake on a rug and learn to walk and jump.	
+checklist	M2	unlisted	-	A plate opens the door, but the door shuts when you step off.	
+checklist	M3	unlisted	-	Beside the plate, a chandelier hangs from a frayed rope.	
+checklist	M4	unlisted	-	It falls and takes a life.	
+checklist	M5	unlisted	-	You wake on the rug again, and a teal ghost walks your old path and stays on the plate.	
+checklist	M6	unlisted	-	The door stays open and you stroll out.	
+checklist	M7	unlisted	-	*(guessed)*	
+checklist	C1	unlisted	-	Room 1 teaches one useful death.	
+checklist	C2	unlisted	-	By room 3 you need two or three ghosts working together, and the last room combines everything.	
+checklist	C3	unlisted	-	Lives only end on hazards, so you must work out how to die in the right place.	
+checklist	C4	unlisted	-	Using all nine without escaping restarts that room.	
+checklist	C5	unlisted	-	*(provisional)*	
+browser	HeadlessChrome/159.0.0.0
+scene	play	0	title
+scene	play	1	play
+digits	log	14px Georgia, "Times New Roman", serif	proportional	2.577
+digits	log	26px Georgia, "Times New Roman", serif	proportional	4.786
+measure	step-time	play	0.014	1.200	465
+lane	play	stop	7.8	317
+uncaught	play	0
+text	play	canvas	625,584,631,591	19.5	12.16	inside	1
+text	play	canvas	1070,37,1240,63	36.0	13.87	inside	1 of 5: The Rug
+text	play	canvas	240,685,1041,704	27.0	8.46	inside	Z: undo a life     X: start this life over     R: restart th
+screen	play	drawn
+shot	play	prototypes/nine-lives/evidence/play.png
+responds	changed	4
