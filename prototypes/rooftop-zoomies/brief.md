@@ -12,6 +12,9 @@ Rooftop Zoomies: a 3D survivors-like where you're a cat surviving one night of a
 - 7. Challenge: you pick
 - 8. Slice or quick test: you pick
 - After play: I've played it. buat menjadi bahasa indonesia secara keseluruhan
+- After play: Terlalu sulit. Saya longgarkan jumlah musuh, damage, dan nyawa Raja Rakun
+- After play: ubah design menjadi lebih realistic, berikan contohnya terlebih dahulu. Buat lebih lucu
+- Picked from three examples: B. Gembul. Kepala dan mata besar, bulu tebal; game juga saya buat lebih mudah
 
 **Pitch:** You're a cat with the midnight zoomies: tear across the rooftops, smash through pigeons and raccoons at full speed, and never, ever stop until dawn.
 
@@ -26,8 +29,8 @@ Rooftop Zoomies: a 3D survivors-like where you're a cat surviving one night of a
 **Intent:** payoff builds *(you said)*
 
 ## Look and references
-- Look: clean, chunky low-poly rooftops at midnight. *(provisional)*
-- Palette: midnight blue roofs, warm amber windows, a charcoal cat with a neon pink streak, pale enemies with hot orange eyes, mint fish treats for XP. *(guessed)*
+- Look: chubby, big-headed, big-eyed animals with thick real-looking fur, on clay-paved rooftops under string lights. *(picked: B. Gembul)*
+- Palette: terracotta roofs under a violet night, warm amber windows and bulbs, a charcoal and white cat with a neon pink streak, scowling enemies with hot orange eyes, mint fish treats for XP. *(guessed)*
 - Signature: the streak behind the cat grows longer and brighter with speed, and the sky slowly turns from midnight to dawn. *(guessed)*
 - Drawing: every figure modelled, no emoji, no plain circles or boxes standing in for a figure.
 - References: Megabonk (3D horde survival with lively movement), Neon White (clean shapes that read at speed) *(guessed)*

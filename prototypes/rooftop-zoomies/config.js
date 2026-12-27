@@ -38,10 +38,10 @@ window.CONFIG = {
   // The night
   night: { value: 300, min: 60, max: 900, step: 10 },           // s until dawn
   boss_at: { value: 265, min: 30, max: 880, step: 5 },          // s
-  crowd_start: { value: 5, min: 1, max: 40, step: 1 },          // enemies about in the first minute
-  crowd_end: { value: 80, min: 10, max: 140, step: 5 },         // and at dawn
+  crowd_start: { value: 4, min: 1, max: 40, step: 1 },          // enemies about in the first minute
+  crowd_end: { value: 50, min: 10, max: 140, step: 5 },         // and at dawn
   crowd_curve: { value: 1.35, min: 0.5, max: 3, step: 0.05 },   // above 1 keeps the start gentle
-  spawn_rate: { value: 7, min: 1, max: 30, step: 1 },           // most arrivals per second
+  spawn_rate: { value: 6, min: 1, max: 30, step: 1 },           // most arrivals per second
   tougher: { value: 0.17, min: 0, max: 0.6, step: 0.01 },       // extra enemy health per minute
   raccoon_at: { value: 50, min: 0, max: 280, step: 5 },         // s each kind first arrives
   binner_at: { value: 105, min: 0, max: 280, step: 5 },
@@ -50,13 +50,13 @@ window.CONFIG = {
   pigeon_ring: { value: 12, min: 6, max: 20, step: 1 },         // m out that pigeons circle before a swoop
   still_danger: { value: 2.5, min: 1, max: 6, step: 0.1 },      // times faster enemies attack a slow cat
   // Enemies
-  pigeon_health: { value: 9, min: 1, max: 60, step: 1 }, pigeon_damage: { value: 6, min: 1, max: 40, step: 1 },
-  raccoon_health: { value: 26, min: 1, max: 120, step: 1 }, raccoon_damage: { value: 12, min: 1, max: 50, step: 1 },
+  pigeon_health: { value: 9, min: 1, max: 60, step: 1 }, pigeon_damage: { value: 4, min: 1, max: 40, step: 1 },
+  raccoon_health: { value: 26, min: 1, max: 120, step: 1 }, raccoon_damage: { value: 7, min: 1, max: 50, step: 1 },
   raccoon_speed: { value: 6, min: 1, max: 15, step: 0.5 },
-  binner_health: { value: 32, min: 1, max: 120, step: 1 }, binner_damage: { value: 11, min: 1, max: 50, step: 1 },
-  tomcat_health: { value: 44, min: 1, max: 200, step: 1 }, tomcat_damage: { value: 16, min: 1, max: 60, step: 1 },
+  binner_health: { value: 32, min: 1, max: 120, step: 1 }, binner_damage: { value: 7, min: 1, max: 50, step: 1 },
+  tomcat_health: { value: 44, min: 1, max: 200, step: 1 }, tomcat_damage: { value: 10, min: 1, max: 60, step: 1 },
   tomcat_charge: { value: 27, min: 10, max: 45, step: 1 },      // m/s
-  king_health: { value: 620, min: 50, max: 3000, step: 10 }, king_damage: { value: 20, min: 1, max: 80, step: 1 },
+  king_health: { value: 380, min: 50, max: 3000, step: 10 }, king_damage: { value: 12, min: 1, max: 80, step: 1 },
   king_speed: { value: 14, min: 8, max: 25, step: 0.5 },        // m/s you need before ramming him really hurts
   // Treats and levels
   level_first: { value: 3, min: 1, max: 30, step: 1 },          // treats for the first level
