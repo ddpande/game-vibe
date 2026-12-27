@@ -63,7 +63,7 @@ The first minute is gentle. By minute two, raccoons block your way and hit back 
 - [x] All on-screen text in Indonesian, with the title shown as "Ngebut di Atap"
 
 ## Keep
--
+- Sudah pas (how it plays after iteration 2) *(you said)* · pins: crowd_end 50, pigeon_damage 4, raccoon_damage 7, binner_damage 7, tomcat_damage 10, king_health 380, king_damage 12
 
 ## Avoid
 - Megabonk's name, art, characters and interface
