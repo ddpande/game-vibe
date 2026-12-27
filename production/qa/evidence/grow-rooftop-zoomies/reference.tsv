@@ -1,0 +1,176 @@
+browser	/c/Program Files/Google/Chrome/Application/chrome.exe
+time	2026-12-27 19:27:03
+render	cheap
+webgl	ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+console	1726	[.WebGL-0x564003eda00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+ua	HeadlessChrome/159.0.0.0
+scene	0	title
+state	0	title	{"t":0,"score":0,"gained":"","best":0,"level":1,"xp":0,"build":{},"cards":[],"owed":0,"card":0,"cat":{"x":0,"y":1.2,"z":12,"px":0,"py":1.2,"pz":12,"yaw":3.14,"s":0,"vy":0,"ground":true,"coyote":0,"buf
+scene	1	play
+state	1	play	{"t":0,"score":0,"gained":"","best":0,"level":1,"xp":0,"build":{},"cards":[],"owed":0,"card":0,"cat":{"x":0,"y":1.2,"z":12,"px":0,"py":1.2,"pz":12,"yaw":3.14,"s":0,"vy":0,"ground":true,"coyote":0,"buf
+playinput	4	KeyW
+scene	136	levelup
+state	136	levelup	{"t":2.25,"score":3,"gained":"","best":18.02,"level":2,"xp":0,"build":{},"cards":["hairball","shoulder","yarn"],"owed":1,"card":0,"cat":{"x":0,"y":1.2,"z":-15.58,"px":0,"py":1.2,"pz":-15.28,"yaw":3.14
+scene	151	play
+state	151	play	{"t":2.25,"score":3,"gained":"","best":18.02,"level":2,"xp":0,"build":{"hairball":1},"cards":["hairball","shoulder","yarn"],"owed":0,"card":0,"cat":{"x":0,"y":1.2,"z":-15.58,"px":0,"py":1.2,"pz":-15.2
+scene	1450	levelup
+state	1450	levelup	{"t":23.9,"score":12,"gained":"","best":26.55,"level":3,"xp":0,"build":{"hairball":1},"cards":["shoulder","meow","legs"],"owed":1,"card":0,"cat":{"x":129,"y":0,"z":-100.22,"px":129.06,"py":0,"pz":-100
+scene	1453	play
+state	1453	play	{"t":23.9,"score":12,"gained":"","best":26.55,"level":3,"xp":0,"build":{"hairball":1,"meow":1},"cards":["shoulder","meow","legs"],"owed":0,"card":0,"cat":{"x":129,"y":0,"z":-100.22,"px":129.06,"py":0,
+scene	1531	over
+state	1531	over	{"t":25.2,"score":13,"gained":"Kehabisan napas","best":26.55,"level":3,"xp":1,"build":{"hairball":1,"meow":1},"cards":["shoulder","meow","legs"],"owed":0,"card":0,"cat":{"x":128.5,"y":1.2,"z":-90.5,"p
+frame	3481	2c9901b4
+frame	3482	352c675a
+frame	3483	ce98e040
+frame	3484	8fcc67f2
+frame	3485	9513d0f9
+frame	3486	59833a1e
+frame	3487	9d798d83
+frame	3488	ba96740
+frame	3489	1780e6c7
+frame	3490	a2311008
+frame	3491	643a52c
+frame	3492	5ce5c3f0
+frame	3493	319e43d8
+frame	3494	e26c2d75
+frame	3495	88295f55
+frame	3496	ae65ddcf
+frame	3497	c7ee8d59
+frame	3498	e2d44637
+frame	3499	657657b3
+frame	3500	32a525ef
+frame	3501	c6f3674d
+frame	3502	65b0bf5
+frame	3503	cd70ff31
+frame	3504	37f0d2f3
+frame	3505	93c60c2
+frame	3506	c0770214
+frame	3507	e4bde519
+frame	3508	3960d3e
+frame	3509	205dbd34
+frame	3510	f5a1f40a
+frame	3511	16c11382
+frame	3512	c0e7bd74
+frame	3513	e7f3f902
+frame	3514	c248519
+frame	3515	f9f9f9c7
+frame	3516	32a8a2b4
+frame	3517	8c2ab750
+frame	3518	5d0299b3
+frame	3519	9e7efdfa
+frame	3520	112c515a
+frame	3521	ea19ba90
+frame	3522	d1cf8f3
+frame	3523	65fb4d6f
+frame	3524	b01a5277
+frame	3525	40c75b9a
+frame	3526	34b9658c
+frame	3527	baf456e5
+frame	3528	acf2f25f
+frame	3529	ff9ba020
+frame	3530	65431501
+frame	3531	cfb4bf42
+frame	3532	db17b0eb
+frame	3533	69b73bf2
+frame	3534	b4e69970
+frame	3535	1f59a9ba
+frame	3536	5876a886
+frame	3537	d6c90714
+frame	3538	4aea4ea7
+frame	3539	dd086548
+frame	3540	b1fefae7
+frame	3541	f457357c
+frame	3542	ff97ea95
+frame	3543	4ac83c0d
+frame	3544	4516a448
+frame	3545	8466e992
+frame	3546	a386ade4
+frame	3547	d56799d
+frame	3548	a2e652c3
+frame	3549	ed4663fd
+frame	3550	9f00d20d
+frame	3551	fc9ed2d
+frame	3552	fb05547f
+frame	3553	5bdc07d6
+frame	3554	61586b0
+frame	3555	58547699
+frame	3556	97e0aebe
+frame	3557	45108a98
+frame	3558	eb355158
+frame	3559	9ff3bcc4
+frame	3560	13a51307
+frame	3561	2315d319
+frame	3562	d7c36d91
+frame	3563	91f82733
+frame	3564	9876d86c
+frame	3565	641ad77e
+frame	3566	3194757d
+frame	3567	341bfea1
+frame	3568	a7e29e60
+frame	3569	fa95c72
+frame	3570	5e109ced
+frame	3571	e417a0f4
+frame	3572	edc27af5
+frame	3573	bce1efe
+frame	3574	4bc1829a
+frame	3575	ee0918b8
+frame	3576	5c2cdcb2
+frame	3577	47fec5ce
+frame	3578	47fec5ce
+frame	3579	ef8284b8
+frame	3580	906b3447
+frame	3581	3a7b6de3
+frame	3582	b11db7d2
+frame	3583	66038e69
+frame	3584	8eb25f7c
+frame	3585	66038e69
+frame	3586	f4f27a9
+frame	3587	60a7719e
+frame	3588	60a7719e
+frame	3589	1bc0c60d
+frame	3590	6c524e87
+frame	3591	d0b1f984
+frame	3592	b95852c4
+frame	3593	b95852c4
+frame	3594	f57058bc
+frame	3595	aed2dabb
+frame	3596	aed2dabb
+frame	3597	aed2dabb
+frame	3598	f57058bc
+frame	3599	7f4e2503
+frame	3600	7f4e2503
+state	3600	over	{"t":25.2,"score":13,"gained":"Kehabisan napas","best":26.55,"level":3,"xp":1,"build":{"hairball":1,"meow":1},"cards":["shoulder","meow","legs"],"owed":0,"card":0,"cat":{"x":128.5,"y":1.2,"z":-90.5,"p
+digits	log	24px "Trebuchet MS", "Segoe UI", sans-serif	tabular	0
+digits	log	bold 24px "Trebuchet MS", "Segoe UI", sans-serif	tabular	0
+digits	log	bold 40px "Trebuchet MS", "Segoe UI", sans-serif	tabular	0
+digits	log	bold 18px "Trebuchet MS", "Segoe UI", sans-serif	tabular	0
+digits	log	bold 30px "Trebuchet MS", "Segoe UI", sans-serif	tabular	0
+digits	log	bold 22px "Trebuchet MS", "Segoe UI", sans-serif	tabular	0
+digits	log	bold 16px "Trebuchet MS", "Segoe UI", sans-serif	tabular	0
+digits	log	bold 26px "Trebuchet MS", "Segoe UI", sans-serif	tabular	0
+digits	log	bold 28px "Trebuchet MS", "Segoe UI", sans-serif	tabular	0
+digits	log	42px "Trebuchet MS", "Segoe UI", sans-serif	tabular	0
+loop	log	none	no loop() step was marked
+first	log	show	-	try	-	test	-
+first	log	act-in-try	0
+ending	log	over	gained	Kehabisan napas
+pressure	none	the game set no number state.margin in play
+steptime	3600	0.011	1.800
+frametime	25	81.4	195.6	120	25	24
+done	3600	over	stop	60.0	17455
+console	0	[.WebGL-0x564003eda00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+console	0	[.WebGL-0x564003eda00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+console	0	[.WebGL-0x564003eda00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+measured	1280x720
+text	over	canvas	344,134,940,208	108.0	6.11	inside	Kehabisan napas
+text	over	canvas	375,232,906,260	39.0	18.59	inside	Terpeleset dari atap, 4:35 sebelum fajar
+text	over	canvas	267,343,472,383	58.5	19.37	inside	96 km/jam
+text	over	canvas	285,401,456,420	28.5	15.89	inside	Kecepatan puncak
+text	over	canvas	621,344,660,374	58.5	19.37	inside	13
+text	over	canvas	601,401,680,416	28.5	15.89	inside	Ditabrak
+text	over	canvas	900,344,919,374	58.5	19.37	inside	3
+text	over	canvas	886,401,935,416	28.5	15.89	inside	Level
+text	over	canvas	457,515,824,547	46.5	15.13	inside	Enter: ulangi malam ini
+screen	3600	over	1d83376e	drawn
+uncaught	0
+shot	/i/Game/production/qa/evidence/grow-rooftop-zoomies/reference.png	261278
