@@ -64,12 +64,14 @@ export function melt(P: Lump[], step = 0.06): THREE.BufferGeometry {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(ix); return g;
 }
-const HASH = 'varying vec3 vR; varying float vH; vec3 h3(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }';
+const HASH = 'varying vec3 vR; varying float vH; vec3 h3(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); } float strand(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 o = vec2(0., 1.); return mix(mix(mix(h3(i).x, h3(i + o.yxx).x, f.x), mix(h3(i + o.xyx).x, h3(i + o.yyx).x, f.x), f.y), mix(mix(h3(i + o.xxy).x, h3(i + o.yxy).x, f.x), mix(h3(i + o.xyy).x, h3(i + 1.).x, f.x), f.y), f.z); }';
+/** Light that comes through from behind: thin fur, ears and tails glow at the edge towards the moon. */
+export const through = (thin: string, tint = 'vec3(1.25, .82, .62)'): string => `#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS > 0\n{ vec3 L = directionalLights[0].direction, E = normalize(vViewPosition); float back = pow(saturate(dot(E, -normalize(L + normal * .35))), 2.5), rim = pow(1. - saturate(dot(normal, E)), 1.6); reflectedLight.directDiffuse += (diffuseColor.rgb * .75 + .05) * ${tint} * directionalLights[0].color * (back * 1.1 + .10) * rim * ${thin}; }\n#endif`;
 /** The skin under the fur; from afar its speckle passes for fur. */
 export function skinMat(den = 16): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
   m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vR; varying float vH;').replace('#include <begin_vertex>', 'vR = position; vH = 0.; vec3 transformed = position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HASH).replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= .78 + .34 * h3(floor(vR * ${den.toFixed(1)}) + 50.).x;`); };
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HASH).replace('#include <color_fragment>', `#include <color_fragment>\nfloat st = strand(vR * vec3(${(den * 2.2).toFixed(1)}, ${(den * 1.1).toFixed(1)}, ${(den * 0.55).toFixed(1)}) + 90.), pt = strand(vR * 3.1 + 40.); diffuseColor.rgb *= (.62 + .56 * st) * (.84 + .32 * pt);`).replace('#include <lights_fragment_end>', through('.55')); };
   m.customProgramCacheKey = () => 'skin' + den; return m;
 }
 /** Shells of fur: each instance is one layer further out, thinning to tips. */
@@ -80,7 +82,7 @@ export function furMat(len: number, layers: number, den: number): THREE.MeshStan
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HASH).replace('#include <color_fragment>', `#include <color_fragment>
       vec3 p = vR * ${den.toFixed(1)}, b = floor(p - .5); float d = 9., id = 0.;
       for (int i = 0; i < 8; i++) { vec3 c = b + vec3(i & 1, (i >> 1) & 1, i >> 2), r = h3(c + 50.); float e = distance(p, c + .2 + r * .6); if (e < d) { d = e; id = r.x; } }
-      if (d > .64 * (1. - vH * (.72 + .35 * id))) discard; diffuseColor.rgb *= mix(.55, 1.2, vH) * (.86 + .28 * id);`);
+      if (d > .64 * (1. - vH * (.72 + .35 * id))) discard; float pt = strand(vR * 3.1 + 40.); diffuseColor.rgb *= mix(.42, 1.24, vH * vH * .4 + vH * .6) * (.74 + .5 * id) * (.84 + .32 * pt); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.12, 1.0, .86), id * vH * .7);`).replace('#include <lights_fragment_end>', through('(.35 + 1.1 * vH)'));
   };
   m.customProgramCacheKey = () => ['fur', L, layers, den].join(); return m;
 }

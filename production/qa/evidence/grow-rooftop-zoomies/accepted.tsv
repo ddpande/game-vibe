@@ -1,5 +1,5 @@
 browser	/c/Program Files/Google/Chrome/Application/chrome.exe
-time	2026-12-27 19:40:14
+time	2026-12-29 15:32:25
 render	cheap
 webgl	ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
 ua	HeadlessChrome/159.0.0.0
@@ -18,126 +18,126 @@ scene	1453	play
 state	1453	play	{"t":23.9,"score":12,"gained":"","best":26.55,"level":3,"xp":0,"build":{"hairball":1,"meow":1},"cards":["shoulder","meow","legs"],"owed":0,"card":0,"cat":{"x":129,"y":0,"z":-100.22,"px":129.06,"py":0,
 scene	1531	over
 state	1531	over	{"t":25.2,"score":13,"gained":"Kehabisan napas","best":26.55,"level":3,"xp":1,"build":{"hairball":1,"meow":1},"cards":["shoulder","meow","legs"],"owed":0,"card":0,"cat":{"x":128.5,"y":1.2,"z":-90.5,"p
-frame	3481	b1fcc0e8
-frame	3482	feb3f27e
-frame	3483	9c98412c
-frame	3484	274b3e56
-frame	3485	e6fb6b95
-frame	3486	625cb69a
-frame	3487	cdb2fde7
-frame	3488	d9a8c82c
-frame	3489	19f4e7a3
-frame	3490	73156394
-frame	3491	3426c2a0
-frame	3492	d7d92a7c
-frame	3493	744c0444
-frame	3494	27002229
-frame	3495	c3e88449
-frame	3496	ec3377cb
-frame	3497	51010f35
-frame	3498	70a781b3
-frame	3499	edc62ef7
-frame	3500	b0890f2b
-frame	3501	954cfe1
-frame	3502	f92c1aa9
-frame	3503	ae66acad
-frame	3504	18421037
-frame	3505	4a5c7446
-frame	3506	f15d3688
-frame	3507	dd9295f5
-frame	3508	9866da7a
-frame	3509	17d18a68
-frame	3510	8eb6638e
-frame	3511	9bb33506
-frame	3512	92664a8
-frame	3513	91103c86
-frame	3514	4f935f5
-frame	3515	fc6dfaa3
-frame	3516	b80c61e8
-frame	3517	7302fe1c
-frame	3518	e55270f7
-frame	3519	a969585e
-frame	3520	dab3dc7e
-frame	3521	dc6705c
-frame	3522	ed6e3637
-frame	3523	e46ab
-frame	3524	9842b4f3
-frame	3525	17aa63be
-frame	3526	996a6ac0
-frame	3527	912f28b9
-frame	3528	9277793b
-frame	3529	3f0c7dcc
-frame	3530	3dc9199d
-frame	3531	85c61ec6
-frame	3532	ffb7b80f
-frame	3533	1361256
-frame	3534	157419fc
-frame	3535	1cd5fe1e
-frame	3536	b08d39c2
-frame	3537	7af3b88
-frame	3538	afbef5c3
-frame	3539	8853c4d4
-frame	3540	a78a2803
-frame	3541	4f92ee10
-frame	3542	1e386889
-frame	3543	ba5e13a1
-frame	3544	f06203d4
-frame	3545	970fccb6
-frame	3546	4ff85f38
-frame	3547	45d4ce51
-frame	3548	91866827
-frame	3549	c9053bf1
-frame	3550	e96a9a1
-frame	3551	a2a1701
-frame	3552	edb9901b
-frame	3553	b04fb232
-frame	3554	50048b3c
-frame	3555	3b56ed75
-frame	3556	3c6331fa
-frame	3557	f02edc04
-frame	3558	237dc1c4
-frame	3559	94ccf7d8
-frame	3560	53c3fde3
-frame	3561	1bea83f5
-frame	3562	365f224d
-frame	3563	7209c77
-frame	3564	430b34e0
-frame	3565	a2cab1ba
-frame	3566	8b614d71
-frame	3567	b46b4bfd
-frame	3568	5093380c
-frame	3569	dee092d6
-frame	3570	2a295c1
-frame	3571	df4ac828
-frame	3572	e09389a9
-frame	3573	d5c4a93a
-frame	3574	22a48abe
-frame	3575	eed5e9e4
-frame	3576	2946ae16
-frame	3577	f2bc82ea
-frame	3578	f2bc82ea
-frame	3579	f04f55e4
-frame	3580	4d991923
-frame	3581	74cba507
-frame	3582	c56bdef6
-frame	3583	7d72bea5
-frame	3584	e9ee1810
-frame	3585	7d72bea5
-frame	3586	bfc9ce5
-frame	3587	433bc1a
-frame	3588	433bc1a
-frame	3589	8b569da1
-frame	3590	99134363
-frame	3591	b1d01398
-frame	3592	ae318dd8
-frame	3593	ae318dd8
-frame	3594	e94d5050
-frame	3595	e942323f
-frame	3596	e942323f
-frame	3597	e942323f
-frame	3598	e94d5050
-frame	3599	e1956f67
-frame	3600	e1956f67
+frame	3481	75cb23c3
+frame	3482	2f2b939b
+frame	3483	e6c2098d
+frame	3484	b4b07f5e
+frame	3485	bbe0e3ca
+frame	3486	2adbfcbb
+frame	3487	c3c5feb3
+frame	3488	8264c471
+frame	3489	aeead67a
+frame	3490	8bf0c0bd
+frame	3491	25879b7c
+frame	3492	54088875
+frame	3493	1fa351d7
+frame	3494	83c30db4
+frame	3495	c5731dc2
+frame	3496	66119d5
+frame	3497	589ccf0a
+frame	3498	41e42334
+frame	3499	1f18675d
+frame	3500	4fa98409
+frame	3501	fe088ddd
+frame	3502	97e90a49
+frame	3503	6cecb270
+frame	3504	a062b40f
+frame	3505	7b1e0e96
+frame	3506	699f80a2
+frame	3507	b9d2f4e4
+frame	3508	e02ed49b
+frame	3509	c6a81594
+frame	3510	9bfeb579
+frame	3511	8b08ef08
+frame	3512	efdf519e
+frame	3513	849d30e0
+frame	3514	37583d87
+frame	3515	4ec3db6e
+frame	3516	8cf92c05
+frame	3517	5b1d2dd1
+frame	3518	a649c171
+frame	3519	61fbbf7c
+frame	3520	5e25c03b
+frame	3521	602bb4a4
+frame	3522	5951b6d
+frame	3523	9ca2a0e8
+frame	3524	46468bc7
+frame	3525	702f8331
+frame	3526	fa55d7d0
+frame	3527	d41fd25b
+frame	3528	c85a4bae
+frame	3529	6c35dbfc
+frame	3530	3c1fc2a5
+frame	3531	7f29f3dd
+frame	3532	af1abbdb
+frame	3533	676084e9
+frame	3534	92475b9c
+frame	3535	df19f98c
+frame	3536	586ec827
+frame	3537	45ad3d1a
+frame	3538	a77b6116
+frame	3539	ac3184b5
+frame	3540	4d6f4ea4
+frame	3541	7d58908d
+frame	3542	d0be51bf
+frame	3543	ea899f
+frame	3544	73d0ea7c
+frame	3545	d678ab18
+frame	3546	5694314f
+frame	3547	6704e453
+frame	3548	59ebd813
+frame	3549	e2cb4312
+frame	3550	60519bb8
+frame	3551	17ab7ca
+frame	3552	a80503a8
+frame	3553	ffb5b089
+frame	3554	2b4b7e51
+frame	3555	a3456061
+frame	3556	2806cba9
+frame	3557	f5ccf3a8
+frame	3558	d7bd9a36
+frame	3559	f80f1321
+frame	3560	d1d0b800
+frame	3561	a0fca9f
+frame	3562	640556ac
+frame	3563	78f8436
+frame	3564	71033e9
+frame	3565	ce2a82e3
+frame	3566	8277b3a9
+frame	3567	34b34e84
+frame	3568	c3a08c73
+frame	3569	9f541a47
+frame	3570	d895e2fc
+frame	3571	f868cc90
+frame	3572	7396d789
+frame	3573	63c04e17
+frame	3574	3f7f8e54
+frame	3575	a673c3ef
+frame	3576	47a424fb
+frame	3577	d3d8d18d
+frame	3578	9ff3ea4f
+frame	3579	bf654273
+frame	3580	2438db9b
+frame	3581	41eff01a
+frame	3582	5d51bb36
+frame	3583	cf52e0d3
+frame	3584	eeb9e75e
+frame	3585	9661db83
+frame	3586	84128462
+frame	3587	d05ea50d
+frame	3588	285abf97
+frame	3589	4a721efa
+frame	3590	c3be0e7b
+frame	3591	630f4d75
+frame	3592	647c5b28
+frame	3593	647c5b28
+frame	3594	f7b63378
+frame	3595	4b1af838
+frame	3596	3530908
+frame	3597	3530908
+frame	3598	f543adb5
+frame	3599	b43d9e5e
+frame	3600	b43d9e5e
 state	3600	over	{"t":25.2,"score":13,"gained":"Kehabisan napas","best":26.55,"level":3,"xp":1,"build":{"hairball":1,"meow":1},"cards":["shoulder","meow","legs"],"owed":0,"card":0,"cat":{"x":128.5,"y":1.2,"z":-90.5,"p
 digits	log	24px "Trebuchet MS", "Segoe UI", sans-serif	tabular	0
 digits	log	25px "Trebuchet MS", "Segoe UI", sans-serif	tabular	0
@@ -155,13 +155,13 @@ first	log	show	-	try	-	test	-
 first	log	act-in-try	0
 ending	log	over	gained	Kehabisan napas
 pressure	none	the game set no number state.margin in play
-steptime	3600	0.022	7.100
-frametime	25	128.6	295.9	120	25	25
-done	3600	over	stop	60.0	26511
-console	0	[.WebGL-0x7bb4003b5a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
-console	0	[.WebGL-0x7bb4003b5a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
-console	0	[.WebGL-0x7bb4003b5a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
-console	0	[.WebGL-0x7bb4003b5a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+steptime	3600	0.013	2.000
+frametime	25	199.8	349.6	120	25	25
+done	3600	over	stop	60.0	41796
+console	0	[.WebGL-0x5dac025d5a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+console	0	[.WebGL-0x5dac025d5a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+console	0	[.WebGL-0x5dac025d5a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+console	0	[.WebGL-0x5dac025d5a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
 measured	1280x720
 text	over	canvas	344,134,940,208	108.0	6.11	inside	Kehabisan napas
 text	over	canvas	375,232,906,260	39.0	18.59	inside	Terpeleset dari atap, 4:35 sebelum fajar
@@ -176,6 +176,6 @@ text	over	canvas	973,401,1089,420	28.5	15.89	inside	Ikan didapat
 text	over	canvas	457,495,824,527	46.5	15.13	inside	Enter: ulangi malam ini
 text	over	canvas	500,583,633,601	34.5	19.37	inside	B: toko ikan
 text	over	canvas	726,583,739,601	34.5	11.48	inside	0
-screen	3600	over	83b40764	drawn
+screen	3600	over	81e17ba3	drawn
 uncaught	0
-shot	/i/Game/production/qa/evidence/grow-rooftop-zoomies/story.png	260170
+shot	/i/Game/production/qa/evidence/grow-rooftop-zoomies/story.png	715333

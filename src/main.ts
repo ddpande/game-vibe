@@ -4,7 +4,8 @@ import './input';
 import type { Kind, SceneName } from './game/types';
 import { CHEAP, H, W, canvas, fit, icon, lines, outlined, plate, text, wipe } from './screen';
 import { clock, install, manual, params, seedFrom } from './hook';
-import { CAT, clearBatches, drawWorld, onScreen, paintSky, put, render3, sendBatches, setAlpha, shoot, view } from './view';
+import { LEVEL_NAMES, type Level } from './effects';
+import { CAT, clearBatches, drawWorld, fx, onScreen, paintSky, put, render3, sendBatches, setAlpha, shoot, view } from './view';
 import { deal, events, finish, lv, moveDebris, music, reset, scene, setScene, spawnFoes, state, take, updateCat, updateFoes, updateLoose, updateWeapons, wire } from './game/sim';
 import { CONFIG, PERKS, UPGRADES, tune } from './config';
 import { blowWind, muted, setMuted, sfx } from './audio';
@@ -18,7 +19,7 @@ import { priceOf } from './game/shop';
 const STEP = 1 / 60;            // simulation step in seconds; motion is per second, never per frame
 const TITLE = 'Ngebut di Atap';
 const CONTROLS = ['WASD atau panah: lari', 'Mouse, atau Q dan E: putar kamera', 'Spasi: lompat', 'Shift: meluncur', '1, 2, 3: pilih peningkatan',
-  'Esc atau P: jeda', 'M: bisukan suara']; // shown on the title screen
+  'Esc atau P: jeda', 'M: bisukan suara', 'F: efek visual penuh, ringan, atau mati']; // shown on the title screen
 
 function grabMouse(): void { if (CHEAP || manual || document.pointerLockElement) return; try { const p = view.requestPointerLock && canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* the mouse is optional: Q, E and the follow camera steer too */ } }
 function freeMouse(): void { if (document.pointerLockElement) { letGo = true; document.exitPointerLock(); } }
@@ -57,7 +58,7 @@ const scenes: Record<SceneName, { update(dt: number): void; draw(): void }> = {
     draw() {
       drawPorch(); wipe(0.18);
       outlined(TITLE, W / 2, 130, 92, PINK); outlined('Makin kencang larimu, makin keras tabrakanmu.', W / 2, 212, 30, '#ffffff');
-      plate(70, 300, 470, 296, 'rgba(8,12,40,0.72)'); CONTROLS.forEach((s, i) => text(s, 98, 330 + i * 40, 24, PALE, 'left'));
+      plate(70, 296, 500, 320, 'rgba(8,12,40,0.72)'); CONTROLS.forEach((s, i) => text(s, 98, 326 + i * 37, 24, PALE, 'left'));
       outlined('Tekan Enter untuk mulai', W / 2, 662, 34, MINT); shopButton(TITLE_SHOP);
     },
   },
@@ -115,9 +116,15 @@ const scenes: Record<SceneName, { update(dt: number): void; draw(): void }> = {
     draw() { const c = state.cat; drawWorld(c.x, c.y, c.z); CAT.visible = true; const a = c.yaw + 0.7; shoot(c.x + Math.sin(a) * 7, c.y + 1.8, c.z + Math.cos(a) * 7, c.x, c.y + 2.2, c.z, 58); wipe(0.3); ending('#ffcf4d', 'Atap ini milikmu. Saatnya tidur siang.', 'Enter: satu malam lagi'); },
   },
 };
+// ---- How much of the picture effects is on: kept in the browser, F steps down and round -----
+const FX_KEY = 'ngebut-di-atap.effects.v1'; let told = 0;
+try { const k = localStorage.getItem(FX_KEY); if (k === '0' || k === '1') fx.level = Number(k) as Level; } catch { /* no storage: start with everything on */ }
+function nextEffects(): void { fx.level = ((fx.level + 2) % 3) as Level; told = 1.6; try { localStorage.setItem(FX_KEY, String(fx.level)); } catch { /* it still changes for now */ } }
 // ---- Loop: fixed step, frame time clamped ---------------------------------------------
 function step(): void {
   if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  if (pressed('KeyF')) { nextEffects(); hit.delete('KeyF'); }
+  if (told > 0) told -= STEP;
   blowWind(); scenes[scene].update(STEP); hit.clear(); click = null;
 }
 let last = 0, acc = 0;
@@ -128,7 +135,7 @@ function tick(): void {
   setAlpha(acc / STEP); // draw between steps, so the view never judders
   drawFrame();
 }
-function drawFrame(): void { scenes[scene].draw(); }
+function drawFrame(): void { scenes[scene].draw(); if (told > 0) outlined(`Efek visual: ${LEVEL_NAMES[fx.level]}`, W / 2, 690, 24, MINT); }
 function frame(): void { tick(); requestAnimationFrame(frame); }
 // A headless browser on a time budget runs timers but almost no animation frames: a timer
 // ticks when no frame has come for 100 ms on a visible page; a hidden tab stays paused.
